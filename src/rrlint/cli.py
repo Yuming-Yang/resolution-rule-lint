@@ -199,6 +199,15 @@ def cmd_gold_select(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_eval_extraction(args: argparse.Namespace) -> int:
+    from rrlint.evaluate import evaluate, markdown, write
+
+    result = evaluate(Path(args.labels), Path(args.data), Path(args.cache), args.split)
+    write(result, Path(args.out or f"results/extraction-{args.split}.json"))
+    print(markdown(result, pending_review=args.split == "test" and not args.reviewed))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rrlint",
@@ -244,6 +253,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", default="eval/gold/selection.jsonl")
     p.set_defaults(func=cmd_gold_select)
+
+    ev = sub.add_parser("eval", help="evaluations")
+    ev_sub = ev.add_subparsers(dest="eval_command", required=True)
+    p = ev_sub.add_parser("extraction", parents=[common], help="score extraction on gold labels")
+    p.add_argument("--split", choices=["dev", "test"], default="dev")
+    p.add_argument("--labels", default="eval/gold/labels.jsonl")
+    p.add_argument("--out")
+    p.add_argument("--reviewed", action="store_true", help="test labels have been reviewed")
+    p.set_defaults(func=cmd_eval_extraction)
 
     p = sub.add_parser("text", parents=[common], help="print the text of a filing PDF")
     p.add_argument("pdf", help="a PDF path, or ORG:FILING_ID from data/documents.jsonl")
