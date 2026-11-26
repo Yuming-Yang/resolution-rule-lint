@@ -1,0 +1,173 @@
+[
+ {
+  "org": "KEX",
+  "filing_id": 47307,
+  "agrees": true,
+  "new_coverage": 0.9986,
+  "old_coverage": 0.9044,
+  "deleted_words": 145,
+  "inserted_words": 184
+ },
+ {
+  "org": "KEX",
+  "filing_id": 47330,
+  "agrees": true,
+  "new_coverage": 0.9968,
+  "old_coverage": 0.5753,
+  "deleted_words": 776,
+  "inserted_words": 253
+ },
+ {
+  "org": "KEX",
+  "filing_id": 54054,
+  "agrees": true,
+  "new_coverage": 0.9923,
+  "old_coverage": 0.9864,
+  "deleted_words": 5,
+  "inserted_words": 9
+ },
+ {
+  "org": "KEX",
+  "filing_id": 55825,
+  "agrees": true,
+  "new_coverage": 0.9961,
+  "old_coverage": 0.8287,
+  "deleted_words": 122,
+  "inserted_words": 135
+ },
+ {
+  "org": "KEX",
+  "filing_id": 56121,
+  "agrees": true,
+  "new_coverage": 0.997,
+  "old_coverage": 0.9969,
+  "deleted_words": 0,
+  "inserted_words": 6
+ },
+ {
+  "org": "KEX",
+  "filing_id": 59603,
+  "agrees": false,
+  "new_coverage": 0.976,
+  "old_coverage": 0.803,
+  "deleted_words": 151,
+  "inserted_words": 49
+ },
+ {
+  "org": "KEX",
+  "filing_id": 61526,
+  "agrees": true,
+  "new_coverage": 1.0,
+  "old_coverage": 0.9925,
+  "deleted_words": 20,
+  "inserted_words": 7
+ },
+ {
+  "org": "KEX",
+  "filing_id": 61544,
+  "agrees": true,
+  "new_coverage": 0.9996,
+  "old_coverage": 0.9951,
+  "deleted_words": 10,
+  "inserted_words": 12
+ },
+ {
+  "org": "KEX",
+  "filing_id": 61573,
+  "agrees": true,
+  "new_coverage": 1.0,
+  "old_coverage": 0.9577,
+  "deleted_words": 91,
+  "inserted_words": 509
+ },
+ {
+  "org": "KEX",
+  "filing_id": 61583,
+  "agrees": true,
+  "new_coverage": 0.9975,
+  "old_coverage": 0.9846,
+  "deleted_words": 36,
+  "inserted_words": 66
+ },
+ {
+  "org": "KEX",
+  "filing_id": 62034,
+  "agrees": true,
+  "new_coverage": 1.0,
+  "old_coverage": 0.9967,
+  "deleted_words": 2,
+  "inserted_words": 249
+ },
+ {
+  "org": "KEX",
+  "filing_id": 62811,
+  "agrees": true,
+  "new_coverage": 1.0,
+  "old_coverage": 0.9989,
+  "deleted_words": 5,
+  "inserted_words": 15
+ },
+ {
+  "org": "KEX",
+  "filing_id": 63462,
+  "agrees": true,
+  "new_coverage": 1.0,
+  "old_coverage": 1.0,
+  "deleted_words": 0,
+  "inserted_words": 6
+ },
+ {
+  "org": "KEX",
+  "filing_id": 63788,
+  "agrees": true,
+  "new_coverage": 1.0,
+  "old_coverage": 1.0,
+  "deleted_words": 0,
+  "inserted_words": 285
+ },
+ {
+  "org": "KEX",
+  "filing_id": 63904,
+  "agrees": true,
+  "new_coverage": 0.9997,
+  "old_coverage": 0.9663,
+  "deleted_words": 110,
+  "inserted_words": 44
+ },
+ {
+  "org": "KEX",
+  "filing_id": 64517,
+  "agrees": true,
+  "new_coverage": 0.9992,
+  "old_coverage": 0.9898,
+  "deleted_words": 12,
+  "inserted_words": 1
+ },
+ {
+  "org": "KEX",
+  "filing_id": 64519,
+  "agrees": true,
+  "new_coverage": 0.9992,
+  "old_coverage": 0.9884,
+  "deleted_words": 13,
+  "inserted_words": 1
+ },
+ {
+  "org": "KEX",
+  "filing_id": 67456,
+  "agrees": true,
+  "new_coverage": 0.9975,
+  "old_coverage": 0.9894,
+  "deleted_words": 3,
+  "inserted_words": 18
+ },
+ {
+  "org": "KEX",
+  "filing_id": 67541,
+  "agrees": true,
+  "new_coverage": 0.9998,
+  "old_coverage": 0.9891,
+  "deleted_words": 52,
+  "inserted_words": 731
+ }
+]
