@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -208,6 +209,64 @@ def cmd_eval_extraction(args: argparse.Namespace) -> int:
     return 0
 
 
+def _read_rule(spec: str, data: Path, cache: Path) -> str:
+    """Rule text from a .txt file, a PDF, or ORG:FILING_ID; '-' reads standard input."""
+    if spec == "-":
+        return sys.stdin.read()
+    path = Path(spec)
+    if path.exists() and path.suffix.lower() != ".pdf":
+        return path.read_text()
+    from rrlint.pdf import pdf_text
+
+    return pdf_text(resolve_document(spec, data, cache))
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    from rrlint.card import card
+    from rrlint.lint import lint
+
+    text = _read_rule(args.rule, Path(args.data), Path(args.cache))
+    spec, findings = lint(text)
+    if args.json:
+        print(
+            json.dumps(
+                {"spec": spec.to_dict(), "findings": [f.to_dict() for f in findings]},
+                indent=1,
+                ensure_ascii=False,
+            )
+        )
+    elif args.card:
+        first_sentence = re.split(r"(?<=[.?!])\s", " ".join(text.split()), maxsplit=1)[0]
+        print(card(spec, findings, title=first_sentence[:160]))
+    else:
+        for f in findings:
+            where = ""
+            if f.span:
+                snippet = " ".join(text[f.span.start : f.span.end].split())[:60]
+                where = f'  [at "{snippet}"]'
+            print(f"{f.severity:5} {f.rule} {f.message}{where}")
+        counts = {s: sum(f.severity == s for f in findings) for s in ("error", "warn", "info")}
+        print(f"{counts['error']} errors, {counts['warn']} warnings, {counts['info']} notes")
+    return 1 if any(f.severity == "error" for f in findings) else 0
+
+
+def cmd_diff(args: argparse.Namespace) -> int:
+    from rrlint.diff import diff
+
+    a = _read_rule(args.a, Path(args.data), Path(args.cache))
+    b = _read_rule(args.b, Path(args.data), Path(args.cache))
+    result = diff(a, b)
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=1, ensure_ascii=False))
+        return 0
+    print(f"verdict: {result.verdict.replace('_', ' ')}")
+    for d in result.differences:
+        print(f"\n- {d.field}: A = {d.a} | B = {d.b}\n  scenario: {d.scenario}")
+    if result.undetermined:
+        print(f"\nnot extracted on one side: {', '.join(result.undetermined)}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rrlint",
@@ -253,6 +312,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", default="eval/gold/selection.jsonl")
     p.set_defaults(func=cmd_gold_select)
+
+    p = sub.add_parser("check", parents=[common], help="lint one rule")
+    p.add_argument("rule", help="a .txt or .pdf file, ORG:FILING_ID, or - for standard input")
+    p.add_argument("--card", action="store_true", help="plain-English card instead of findings")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_check)
+
+    p = sub.add_parser("diff", parents=[common], help="compare two rules")
+    p.add_argument("a")
+    p.add_argument("b")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_diff)
 
     ev = sub.add_parser("eval", help="evaluations")
     ev_sub = ev.add_subparsers(dest="eval_command", required=True)
