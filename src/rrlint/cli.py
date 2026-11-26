@@ -185,6 +185,20 @@ def cmd_text(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_gold_select(args: argparse.Namespace) -> int:
+    from collections import Counter
+
+    from rrlint.corpus import write_jsonl
+    from rrlint.gold import candidates, select
+
+    selection = select(candidates(Path(args.data)), seed=args.seed)
+    out = Path(args.out)
+    write_jsonl(out, selection)
+    counts = Counter((s["org"], s["split"]) for s in selection)
+    print(f"wrote {len(selection)} filings to {out}: {dict(sorted(counts.items()))}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rrlint",
@@ -223,6 +237,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = corpus_sub.add_parser("extract", parents=[common], help="extract text of terms PDFs")
     p.set_defaults(func=cmd_corpus_extract)
+
+    gold = sub.add_parser("gold", help="gold set for the extraction evaluation")
+    gold_sub = gold.add_subparsers(dest="gold_command", required=True)
+    p = gold_sub.add_parser("select", parents=[common], help="pick and split the gold set")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--out", default="eval/gold/selection.jsonl")
+    p.set_defaults(func=cmd_gold_select)
 
     p = sub.add_parser("text", parents=[common], help="print the text of a filing PDF")
     p.add_argument("pdf", help="a PDF path, or ORG:FILING_ID from data/documents.jsonl")
