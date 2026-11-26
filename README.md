@@ -25,6 +25,24 @@ To read one filing:
 uv run rrlint text KEX:47832 --sections    # a filing in the sample, or a PDF path
 ```
 
+## Extraction
+
+`rrlint.extract` turns rule text into a `RuleSpec` with regular expressions only. Every field keeps the character span it came from.
+
+```bash
+uv run rrlint eval extraction --split dev    # results/extraction-dev.json
+uv run rrlint eval extraction --split test   # results/extraction-test.json
+```
+
+The gold set is 60 filings (40 Kalshi, 20 Polymarket US) split before any rule was written: 31 dev, 29 test. Rules were tuned on dev only and frozen before the test labels were drafted. Accuracy over 15 fields:
+
+| Split | Filings | Field accuracy | Status |
+| --- | --- | --- | --- |
+| dev | 31 | 97.4% | labels adjudicated against the text |
+| test | 29 | 87.6% | **pending author review**; not a result yet |
+
+The gap between dev and test is the overfitting the split exists to measure. The weakest fields on test are `source_kind` and `trigger_basis`, which depend on judgement more than on wording. Labelling rules are in [eval/gold/GUIDELINES.md](eval/gold/GUIDELINES.md).
+
 ## Development
 
 ```bash
