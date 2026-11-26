@@ -35,10 +35,12 @@ RESOLUTION_FIELDS = (
     "source_primary",
     "source_kind",
     "source_fallbacks",
+    "source_order",
     "source_binding",
     "window_kind",
     "window_inclusive",
     "timezone",
+    "unzoned_time",
     "trigger_basis",
     "comparator",
     "precision",
@@ -79,10 +81,12 @@ class RuleSpec:
     source_primary: Field | None = None
     source_kind: Field | None = None
     source_fallbacks: Field | None = None
+    source_order: Field | None = None
     source_binding: Field | None = None
     window_kind: Field | None = None
     window_inclusive: Field | None = None
     timezone: Field | None = None
+    unzoned_time: Field | None = None
     trigger_basis: Field | None = None
     comparator: Field | None = None
     precision: Field | None = None
