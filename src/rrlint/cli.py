@@ -52,7 +52,14 @@ def cmd_corpus_fetch(args: argparse.Namespace) -> int:
     data = Path(args.data)
     fetcher = Fetcher(Path(args.cache), min_interval=args.interval)
     targets: list[tuple[str, str, int]] = []
-    if args.ids:
+    if args.recorded:
+        seen = set()
+        for d in corpus.read_jsonl(data / "documents.jsonl"):
+            key = (d["org"], d["kind"], d["filing_id"])
+            if key not in seen:
+                seen.add(key)
+                targets.append(key)
+    elif args.ids:
         for spec in args.ids:
             org, kind, filing_id = spec.split(":")
             targets.append((org, kind, int(filing_id)))
@@ -362,6 +369,45 @@ def cmd_eval_pairs(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_eval_disputes(args: argparse.Namespace) -> int:
+    from rrlint.corpus import read_jsonl
+    from rrlint.eval_disputes import evaluate
+    from rrlint.pdf import pdf_text
+
+    data, cache = Path(args.data), Path(args.cache)
+
+    def text_for(case: dict) -> str | None:
+        if case["text_kind"] == "filing":
+            return pdf_text(resolve_document(case["ref"], data, cache))
+        return case["text"]
+
+    result = evaluate(read_jsonl(Path(args.cases)), text_for)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=1) + "\n")
+    o, x = result["overall"], result["excluding_vague_only_cases"]
+    print(
+        f"recall {o['recalled']}/{o['cases']}; without vague-predicate matches "
+        f"{x['recalled']}/{x['cases']} (labels pending author review)"
+    )
+    for kind, r in result["by_text_kind"].items():
+        print(f"  {kind}: {r['recalled']}/{r['cases']}")
+    for label, r in result["by_mechanism"].items():
+        print(f"  {label}: flagged in {r['flagged']} of {r['cases']} cases")
+    return 0
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    import logging
+
+    from rrlint.report import write_report
+
+    logging.getLogger("pdfminer").setLevel(logging.ERROR)
+    md, page = write_report(Path(args.data), Path(args.cache), Path(args.out))
+    print(f"wrote {md} and {page}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rrlint",
@@ -388,6 +434,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = corpus_sub.add_parser("fetch", parents=[common], help="download sampled documents")
     p.add_argument("--ids", nargs="*", help="ORG:KIND:ID instead of the sample")
+    p.add_argument("--recorded", action="store_true", help="every filing in data/documents.jsonl")
     p.set_defaults(func=cmd_corpus_fetch)
 
     p = corpus_sub.add_parser("stats", parents=[common], help="summarize the corpus")
@@ -420,6 +467,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_diff)
 
+    p = sub.add_parser("report", parents=[common], help="corpus report (Markdown and HTML)")
+    p.add_argument("--out", default="docs")
+    p.set_defaults(func=cmd_report)
+
     ev = sub.add_parser("eval", help="evaluations")
     ev_sub = ev.add_subparsers(dest="eval_command", required=True)
     p = ev_sub.add_parser("extraction", parents=[common], help="score extraction on gold labels")
@@ -445,6 +496,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--labels", default="eval/pairs/labels.jsonl")
     p.add_argument("--out", default="results/diff-pairs.json")
     p.set_defaults(func=cmd_eval_pairs)
+
+    p = ev_sub.add_parser("disputes", parents=[common], help="recall on dispute cases")
+    p.add_argument("--cases", default="eval/disputes/cases.jsonl")
+    p.add_argument("--out", default="results/dispute-recall.json")
+    p.set_defaults(func=cmd_eval_disputes)
 
     p = sub.add_parser("text", parents=[common], help="print the text of a filing PDF")
     p.add_argument("pdf", help="a PDF path, or ORG:FILING_ID from data/documents.jsonl")

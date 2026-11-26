@@ -35,14 +35,14 @@ A filing without a public terms document has only a confidentiality request, or 
 
 ## Downloaded documents
 
-450 documents from 422 filings. Only URLs and SHA-256 hashes are committed (D1).
+454 documents from 426 filings. Only URLs and SHA-256 hashes are committed (D1).
 
 | Venue | Kind | Role | Documents |
 | --- | --- | --- | --- |
 | Kalshi | amendments | redline | 19 |
 | Kalshi | amendments | terms | 28 |
 | Kalshi | products | redline | 1 |
-| Kalshi | products | terms | 318 |
+| Kalshi | products | terms | 322 |
 | Polymarket US | amendments | terms | 3 |
 | Polymarket US | products | terms | 81 |
 
@@ -54,7 +54,7 @@ Terms documents only. Kalshi's terms start at the "Appendix A – Contract Terms
 | --- | --- | --- | --- |
 | Kalshi | False | False | 3 |
 | Kalshi | True | False | 12 |
-| Kalshi | True | True | 331 |
+| Kalshi | True | True | 335 |
 | Polymarket US | True | False | 84 |
 
 ## Redline check
