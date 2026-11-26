@@ -1,0 +1,277 @@
+{
+ "perturbations": {
+  "timezone": {
+   "applied": 60,
+   "detected": 60,
+   "clean": 60,
+   "field": "timezone",
+   "detection_rate": 1.0,
+   "exact_rate": 1.0
+  },
+  "source": {
+   "applied": 54,
+   "detected": 46,
+   "clean": 43,
+   "field": "source_primary",
+   "detection_rate": 0.852,
+   "exact_rate": 0.796
+  },
+  "order": {
+   "applied": 20,
+   "detected": 18,
+   "clean": 11,
+   "field": "source_order",
+   "detection_rate": 0.9,
+   "exact_rate": 0.55
+  },
+  "carve_out": {
+   "applied": 37,
+   "detected": 37,
+   "clean": 34,
+   "field": "carve_out",
+   "detection_rate": 1.0,
+   "exact_rate": 0.919
+  },
+  "revisions": {
+   "applied": 31,
+   "detected": 31,
+   "clean": 24,
+   "field": "revisions",
+   "detection_rate": 1.0,
+   "exact_rate": 0.774
+  },
+  "whitespace": {
+   "applied": 60,
+   "detected": 60,
+   "clean": 60,
+   "field": "(none)",
+   "detection_rate": 1.0,
+   "exact_rate": 1.0
+  },
+  "wording": {
+   "applied": 40,
+   "detected": 40,
+   "clean": 40,
+   "field": "(none)",
+   "detection_rate": 1.0,
+   "exact_rate": 1.0
+  }
+ },
+ "errors": [
+  {
+   "filing": "KEX:60601",
+   "perturbation": "order",
+   "reported": [
+    "source_primary",
+    "trigger_basis",
+    "source_order"
+   ]
+  },
+  {
+   "filing": "KEX:55378",
+   "perturbation": "revisions",
+   "reported": [
+    "trigger_basis",
+    "revisions"
+   ]
+  },
+  {
+   "filing": "KEX:57991",
+   "perturbation": "source",
+   "reported": []
+  },
+  {
+   "filing": "KEX:56468",
+   "perturbation": "revisions",
+   "reported": [
+    "trigger_basis",
+    "revisions"
+   ]
+  },
+  {
+   "filing": "KEX:66962",
+   "perturbation": "source",
+   "reported": []
+  },
+  {
+   "filing": "KEX:66962",
+   "perturbation": "order",
+   "reported": [
+    "source_primary",
+    "source_order"
+   ]
+  },
+  {
+   "filing": "KEX:61314",
+   "perturbation": "order",
+   "reported": [
+    "source_primary",
+    "source_order"
+   ]
+  },
+  {
+   "filing": "KEX:47832",
+   "perturbation": "source",
+   "reported": [
+    "source_primary",
+    "trigger_basis"
+   ]
+  },
+  {
+   "filing": "KEX:65856",
+   "perturbation": "order",
+   "reported": [
+    "source_primary",
+    "source_order"
+   ]
+  },
+  {
+   "filing": "KEX:66812",
+   "perturbation": "source",
+   "reported": []
+  },
+  {
+   "filing": "KEX:66812",
+   "perturbation": "order",
+   "reported": [
+    "source_primary",
+    "source_order"
+   ]
+  },
+  {
+   "filing": "KEX:68013",
+   "perturbation": "order",
+   "reported": []
+  },
+  {
+   "filing": "KEX:64872",
+   "perturbation": "order",
+   "reported": [
+    "source_primary",
+    "trigger_basis",
+    "source_order"
+   ]
+  },
+  {
+   "filing": "KEX:65745",
+   "perturbation": "order",
+   "reported": [
+    "source_primary",
+    "trigger_basis"
+   ]
+  },
+  {
+   "filing": "KEX:66754",
+   "perturbation": "source",
+   "reported": []
+  },
+  {
+   "filing": "KEX:66754",
+   "perturbation": "order",
+   "reported": [
+    "source_primary",
+    "source_order"
+   ]
+  },
+  {
+   "filing": "QCEX:64974",
+   "perturbation": "source",
+   "reported": []
+  },
+  {
+   "filing": "QCEX:64988",
+   "perturbation": "source",
+   "reported": []
+  },
+  {
+   "filing": "QCEX:61370",
+   "perturbation": "carve_out",
+   "reported": [
+    "carve_out",
+    "vague_terms"
+   ]
+  },
+  {
+   "filing": "QCEX:61370",
+   "perturbation": "revisions",
+   "reported": [
+    "revisions",
+    "vague_terms"
+   ]
+  },
+  {
+   "filing": "QCEX:68421",
+   "perturbation": "revisions",
+   "reported": [
+    "trigger_basis",
+    "revisions"
+   ]
+  },
+  {
+   "filing": "QCEX:61120",
+   "perturbation": "source",
+   "reported": []
+  },
+  {
+   "filing": "QCEX:65611",
+   "perturbation": "source",
+   "reported": [
+    "source_primary",
+    "trigger_basis"
+   ]
+  },
+  {
+   "filing": "QCEX:61305",
+   "perturbation": "revisions",
+   "reported": [
+    "trigger_basis",
+    "revisions"
+   ]
+  },
+  {
+   "filing": "QCEX:64688",
+   "perturbation": "source",
+   "reported": []
+  },
+  {
+   "filing": "QCEX:61378",
+   "perturbation": "carve_out",
+   "reported": [
+    "carve_out",
+    "vague_terms"
+   ]
+  },
+  {
+   "filing": "QCEX:61378",
+   "perturbation": "revisions",
+   "reported": [
+    "revisions",
+    "vague_terms"
+   ]
+  },
+  {
+   "filing": "QCEX:61359",
+   "perturbation": "source",
+   "reported": [
+    "source_primary",
+    "trigger_basis"
+   ]
+  },
+  {
+   "filing": "QCEX:61371",
+   "perturbation": "carve_out",
+   "reported": [
+    "carve_out",
+    "vague_terms"
+   ]
+  },
+  {
+   "filing": "QCEX:61371",
+   "perturbation": "revisions",
+   "reported": [
+    "revisions",
+    "vague_terms"
+   ]
+  }
+ ]
+}

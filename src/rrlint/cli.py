@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -208,6 +209,159 @@ def cmd_eval_extraction(args: argparse.Namespace) -> int:
     return 0
 
 
+def _read_rule(spec: str, data: Path, cache: Path) -> str:
+    """Rule text from a .txt file, a PDF, or ORG:FILING_ID; '-' reads standard input."""
+    if spec == "-":
+        return sys.stdin.read()
+    path = Path(spec)
+    if path.exists() and path.suffix.lower() != ".pdf":
+        return path.read_text()
+    from rrlint.pdf import pdf_text
+
+    return pdf_text(resolve_document(spec, data, cache))
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    from rrlint.card import card
+    from rrlint.lint import lint
+
+    text = _read_rule(args.rule, Path(args.data), Path(args.cache))
+    spec, findings = lint(text)
+    if args.json:
+        print(
+            json.dumps(
+                {"spec": spec.to_dict(), "findings": [f.to_dict() for f in findings]},
+                indent=1,
+                ensure_ascii=False,
+            )
+        )
+    elif args.card:
+        first_sentence = re.split(r"(?<=[.?!])\s", " ".join(text.split()), maxsplit=1)[0]
+        print(card(spec, findings, title=first_sentence[:160]))
+    else:
+        for f in findings:
+            where = ""
+            if f.span:
+                snippet = " ".join(text[f.span.start : f.span.end].split())[:60]
+                where = f'  [at "{snippet}"]'
+            print(f"{f.severity:5} {f.rule} {f.message}{where}")
+        counts = {s: sum(f.severity == s for f in findings) for s in ("error", "warn", "info")}
+        print(f"{counts['error']} errors, {counts['warn']} warnings, {counts['info']} notes")
+    return 1 if any(f.severity == "error" for f in findings) else 0
+
+
+def cmd_diff(args: argparse.Namespace) -> int:
+    from rrlint.diff import diff
+
+    a = _read_rule(args.a, Path(args.data), Path(args.cache))
+    b = _read_rule(args.b, Path(args.data), Path(args.cache))
+    result = diff(a, b)
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=1, ensure_ascii=False))
+        return 0
+    print(f"verdict: {result.verdict.replace('_', ' ')}")
+    for d in result.differences:
+        print(f"\n- {d.field}: A = {d.a} | B = {d.b}\n  scenario: {d.scenario}")
+    if result.undetermined:
+        print(f"\nnot extracted on one side: {', '.join(result.undetermined)}")
+    return 0
+
+
+def cmd_eval_synthetic(args: argparse.Namespace) -> int:
+    from rrlint.corpus import cached_text, read_jsonl
+    from rrlint.eval_pairs import run
+    from rrlint.http import Fetcher
+
+    fetcher = Fetcher(Path(args.cache))
+    urls = {
+        (d["org"], d["filing_id"]): d["url"]
+        for d in read_jsonl(Path(args.data) / "documents.jsonl")
+        if d["role"] == "terms"
+    }
+    texts = {
+        f"{r['org']}:{r['filing_id']}": cached_text(fetcher, urls[(r["org"], r["filing_id"])])
+        for r in read_jsonl(Path(args.selection))
+    }
+    result = run(texts)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=1) + "\n")
+    print("| Edit | Field | Pairs | Field reported | Only that field |")
+    print("| --- | --- | --- | --- | --- |")
+    for name, s in result["perturbations"].items():
+        print(
+            f"| {name} | {s.get('field', '')} | {s['applied']} | {s['detection_rate']:.0%} | "
+            f"{s['exact_rate']:.0%} |"
+        )
+    return 0
+
+
+def cmd_eval_false_alarms(args: argparse.Namespace) -> int:
+    import hashlib
+
+    from rrlint.corpus import cached_text, read_jsonl, write_jsonl
+    from rrlint.eval_lint import precision_sample, stats
+    from rrlint.http import Fetcher
+
+    data = Path(args.data)
+    fetcher = Fetcher(Path(args.cache))
+    gold = {(r["org"], r["filing_id"]) for r in read_jsonl(Path(args.selection))}
+    sample = json.loads((data / "sample.json").read_text())["filings"]
+    in_sample = {
+        (k.split("-")[0], i) for k, ids in sample.items() if k.endswith("products") for i in ids
+    }
+    usable = {
+        (t["org"], t["filing_id"]): t["url"]
+        for t in read_jsonl(data / "document-text.jsonl")
+        if t["text_layer"]
+    }
+    pool = sorted(
+        (k for k in in_sample if k in usable and k not in gold),
+        key=lambda k: hashlib.sha256(f"fa:{k[0]}:{k[1]}".encode()).hexdigest(),
+    )[: args.n]
+    texts = {f"{o}:{i}": cached_text(fetcher, usable[(o, i)]) for o, i in pool}
+    summary, findings = stats(texts)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(summary, indent=1) + "\n")
+    sample_path = Path(args.sample_out)
+    if not sample_path.exists():  # never overwrite judgements already made
+        rows = [{**f, "judgement": None, "note": ""} for f in precision_sample(findings)]
+        write_jsonl(sample_path, rows)
+    print(json.dumps({k: v for k, v in summary.items() if k != "rules"}))
+    for rule, r in summary["rules"].items():
+        print(rule, r)
+    return 0
+
+
+def cmd_eval_pairs(args: argparse.Namespace) -> int:
+    from rrlint.corpus import cached_text, read_jsonl
+    from rrlint.eval_pairs import real_pairs
+    from rrlint.http import Fetcher
+
+    fetcher = Fetcher(Path(args.cache))
+    urls = {
+        (d["org"], d["filing_id"]): d["url"]
+        for d in read_jsonl(Path(args.data) / "documents.jsonl")
+        if d["role"] == "terms"
+    }
+    labels = read_jsonl(Path(args.labels))
+    keys = {("QCEX", r["pmus"]) for r in labels} | {("KEX", r["kalshi"]) for r in labels}
+    texts = {k: cached_text(fetcher, urls[k]) for k in keys if k in urls}
+    result = real_pairs(labels, texts)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=1) + "\n")
+    print(f"{result['pairs_scored']} pairs; verdicts {result['verdicts']} (pending author review)")
+    print("| Field | Precision | Recall | Differ (labelled) |")
+    print("| --- | --- | --- | --- |")
+    for f, r in result["fields"].items():
+        print(f"| {f} | {r['precision']} | {r['recall']} | {r['tp'] + r['fn']} |")
+    a = result["all_fields"]
+    print(f"| all six | {a['precision']} | {a['recall']} | {a['tp'] + a['fn']} |")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rrlint",
@@ -254,6 +408,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", default="eval/gold/selection.jsonl")
     p.set_defaults(func=cmd_gold_select)
 
+    p = sub.add_parser("check", parents=[common], help="lint one rule")
+    p.add_argument("rule", help="a .txt or .pdf file, ORG:FILING_ID, or - for standard input")
+    p.add_argument("--card", action="store_true", help="plain-English card instead of findings")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_check)
+
+    p = sub.add_parser("diff", parents=[common], help="compare two rules")
+    p.add_argument("a")
+    p.add_argument("b")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_diff)
+
     ev = sub.add_parser("eval", help="evaluations")
     ev_sub = ev.add_subparsers(dest="eval_command", required=True)
     p = ev_sub.add_parser("extraction", parents=[common], help="score extraction on gold labels")
@@ -262,6 +428,23 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out")
     p.add_argument("--reviewed", action="store_true", help="test labels have been reviewed")
     p.set_defaults(func=cmd_eval_extraction)
+
+    p = ev_sub.add_parser("synthetic", parents=[common], help="diff on one-field edits")
+    p.add_argument("--selection", default="eval/gold/selection.jsonl")
+    p.add_argument("--out", default="results/diff-synthetic.json")
+    p.set_defaults(func=cmd_eval_synthetic)
+
+    p = ev_sub.add_parser("false-alarms", parents=[common], help="lint undisputed filings")
+    p.add_argument("--n", type=int, default=200)
+    p.add_argument("--selection", default="eval/gold/selection.jsonl")
+    p.add_argument("--out", default="results/false-alarms.json")
+    p.add_argument("--sample-out", default="eval/false-alarms/sample.jsonl")
+    p.set_defaults(func=cmd_eval_false_alarms)
+
+    p = ev_sub.add_parser("pairs", parents=[common], help="diff on real cross-venue pairs")
+    p.add_argument("--labels", default="eval/pairs/labels.jsonl")
+    p.add_argument("--out", default="results/diff-pairs.json")
+    p.set_defaults(func=cmd_eval_pairs)
 
     p = sub.add_parser("text", parents=[common], help="print the text of a filing PDF")
     p.add_argument("pdf", help="a PDF path, or ORG:FILING_ID from data/documents.jsonl")

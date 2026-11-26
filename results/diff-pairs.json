@@ -1,0 +1,394 @@
+{
+ "pairs_scored": 24,
+ "verdicts": {
+  "materially_different": 24
+ },
+ "fields": {
+  "source_primary": {
+   "tp": 9,
+   "fp": 1,
+   "fn": 0,
+   "tn": 14,
+   "precision": 0.9,
+   "recall": 1.0
+  },
+  "trigger_basis": {
+   "tp": 0,
+   "fp": 7,
+   "fn": 0,
+   "tn": 17,
+   "precision": 0.0,
+   "recall": null
+  },
+  "timezone": {
+   "tp": 2,
+   "fp": 3,
+   "fn": 0,
+   "tn": 19,
+   "precision": 0.4,
+   "recall": 1.0
+  },
+  "comparator": {
+   "tp": 11,
+   "fp": 6,
+   "fn": 1,
+   "tn": 6,
+   "precision": 0.647,
+   "recall": 0.917
+  },
+  "revisions": {
+   "tp": 11,
+   "fp": 0,
+   "fn": 5,
+   "tn": 8,
+   "precision": 1.0,
+   "recall": 0.688
+  },
+  "carve_out": {
+   "tp": 11,
+   "fp": 1,
+   "fn": 0,
+   "tn": 12,
+   "precision": 0.917,
+   "recall": 1.0
+  }
+ },
+ "all_fields": {
+  "tp": 44,
+  "fp": 18,
+  "fn": 6,
+  "tn": 76,
+  "precision": 0.71,
+  "recall": 0.88
+ },
+ "pairs": [
+  {
+   "pmus": 61301,
+   "kalshi": 67757,
+   "verdict": "materially_different",
+   "reported": [
+    "carve_out",
+    "comparator",
+    "revisions",
+    "source_primary"
+   ],
+   "labelled": [
+    "carve_out",
+    "comparator",
+    "revisions",
+    "source_primary"
+   ]
+  },
+  {
+   "pmus": 61865,
+   "kalshi": 61001,
+   "verdict": "materially_different",
+   "reported": [
+    "carve_out",
+    "comparator",
+    "source_primary",
+    "timezone"
+   ],
+   "labelled": [
+    "carve_out",
+    "comparator",
+    "source_primary"
+   ]
+  },
+  {
+   "pmus": 62410,
+   "kalshi": 67331,
+   "verdict": "materially_different",
+   "reported": [
+    "carve_out",
+    "comparator",
+    "source_primary"
+   ],
+   "labelled": [
+    "carve_out"
+   ]
+  },
+  {
+   "pmus": 63372,
+   "kalshi": 56214,
+   "verdict": "materially_different",
+   "reported": [
+    "carve_out",
+    "revisions",
+    "source_primary",
+    "trigger_basis"
+   ],
+   "labelled": [
+    "carve_out",
+    "revisions",
+    "source_primary"
+   ]
+  },
+  {
+   "pmus": 63414,
+   "kalshi": 52482,
+   "verdict": "materially_different",
+   "reported": [
+    "comparator"
+   ],
+   "labelled": [
+    "comparator"
+   ]
+  },
+  {
+   "pmus": 63416,
+   "kalshi": 52481,
+   "verdict": "materially_different",
+   "reported": [
+    "comparator"
+   ],
+   "labelled": [
+    "comparator"
+   ]
+  },
+  {
+   "pmus": 63418,
+   "kalshi": 57996,
+   "verdict": "materially_different",
+   "reported": [
+    "comparator"
+   ],
+   "labelled": [
+    "comparator"
+   ]
+  },
+  {
+   "pmus": 63816,
+   "kalshi": 56204,
+   "verdict": "materially_different",
+   "reported": [
+    "revisions",
+    "trigger_basis"
+   ],
+   "labelled": [
+    "revisions"
+   ]
+  },
+  {
+   "pmus": 64701,
+   "kalshi": 58655,
+   "verdict": "materially_different",
+   "reported": [
+    "carve_out",
+    "comparator",
+    "source_primary",
+    "timezone"
+   ],
+   "labelled": [
+    "comparator",
+    "source_primary"
+   ]
+  },
+  {
+   "pmus": 64730,
+   "kalshi": 55982,
+   "verdict": "materially_different",
+   "reported": [
+    "trigger_basis"
+   ],
+   "labelled": [
+    "revisions"
+   ]
+  },
+  {
+   "pmus": 64916,
+   "kalshi": 54141,
+   "verdict": "materially_different",
+   "reported": [
+    "comparator"
+   ],
+   "labelled": [
+    "comparator"
+   ]
+  },
+  {
+   "pmus": 64949,
+   "kalshi": 60928,
+   "verdict": "materially_different",
+   "reported": [
+    "comparator",
+    "revisions"
+   ],
+   "labelled": [
+    "revisions"
+   ]
+  },
+  {
+   "pmus": 64951,
+   "kalshi": 60928,
+   "verdict": "materially_different",
+   "reported": [
+    "comparator",
+    "revisions"
+   ],
+   "labelled": [
+    "revisions"
+   ]
+  },
+  {
+   "pmus": 64955,
+   "kalshi": 60928,
+   "verdict": "materially_different",
+   "reported": [
+    "comparator",
+    "revisions"
+   ],
+   "labelled": [
+    "revisions"
+   ]
+  },
+  {
+   "pmus": 64972,
+   "kalshi": 48686,
+   "verdict": "materially_different",
+   "reported": [
+    "comparator",
+    "revisions"
+   ],
+   "labelled": [
+    "comparator",
+    "revisions"
+   ]
+  },
+  {
+   "pmus": 64974,
+   "kalshi": 48686,
+   "verdict": "materially_different",
+   "reported": [
+    "comparator",
+    "revisions"
+   ],
+   "labelled": [
+    "comparator",
+    "revisions"
+   ]
+  },
+  {
+   "pmus": 64983,
+   "kalshi": 67874,
+   "verdict": "materially_different",
+   "reported": [
+    "carve_out",
+    "comparator",
+    "trigger_basis"
+   ],
+   "labelled": [
+    "carve_out",
+    "comparator"
+   ]
+  },
+  {
+   "pmus": 65010,
+   "kalshi": 67660,
+   "verdict": "materially_different",
+   "reported": [
+    "carve_out",
+    "revisions",
+    "source_primary",
+    "timezone"
+   ],
+   "labelled": [
+    "carve_out",
+    "revisions",
+    "source_primary"
+   ]
+  },
+  {
+   "pmus": 65393,
+   "kalshi": 67660,
+   "verdict": "materially_different",
+   "reported": [
+    "carve_out",
+    "revisions",
+    "source_primary"
+   ],
+   "labelled": [
+    "carve_out",
+    "revisions",
+    "source_primary"
+   ]
+  },
+  {
+   "pmus": 65520,
+   "kalshi": 53989,
+   "verdict": "materially_different",
+   "reported": [
+    "trigger_basis"
+   ],
+   "labelled": [
+    "revisions"
+   ]
+  },
+  {
+   "pmus": 68172,
+   "kalshi": 61887,
+   "verdict": "materially_different",
+   "reported": [
+    "carve_out",
+    "comparator",
+    "source_primary",
+    "timezone",
+    "trigger_basis"
+   ],
+   "labelled": [
+    "carve_out",
+    "revisions",
+    "source_primary",
+    "timezone"
+   ]
+  },
+  {
+   "pmus": 68175,
+   "kalshi": 67663,
+   "verdict": "materially_different",
+   "reported": [
+    "carve_out",
+    "comparator",
+    "revisions",
+    "source_primary",
+    "timezone"
+   ],
+   "labelled": [
+    "carve_out",
+    "comparator",
+    "revisions",
+    "source_primary",
+    "timezone"
+   ]
+  },
+  {
+   "pmus": 68240,
+   "kalshi": 64822,
+   "verdict": "materially_different",
+   "reported": [
+    "carve_out",
+    "comparator",
+    "source_primary"
+   ],
+   "labelled": [
+    "carve_out",
+    "revisions",
+    "source_primary"
+   ]
+  },
+  {
+   "pmus": 68421,
+   "kalshi": 63761,
+   "verdict": "materially_different",
+   "reported": [
+    "carve_out",
+    "trigger_basis"
+   ],
+   "labelled": [
+    "carve_out",
+    "comparator",
+    "revisions"
+   ]
+  }
+ ]
+}
