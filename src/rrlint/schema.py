@@ -26,7 +26,7 @@ SOURCE_KINDS = (
     "other",
 )
 TRIGGER_BASES = ("occurs", "announced", "reported", "published_by_source", "confirmed")
-REVISION_POLICIES = ("first_release", "as_of_expiration", "final", "corrections_window")
+REVISION_POLICIES = ("first_release", "latest_before_expiration", "final")
 COMPARATORS = (">", ">=", "<", "<=", "==", "between")
 
 # The fields compared by ``diff`` and scored by the extraction evaluation.
