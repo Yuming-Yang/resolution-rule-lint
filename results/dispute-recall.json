@@ -1,0 +1,493 @@
+{
+ "overall": {
+  "recalled": 16,
+  "cases": 18,
+  "recall": 0.889
+ },
+ "excluding_vague_only_cases": {
+  "recalled": 11,
+  "cases": 12,
+  "recall": 0.917
+ },
+ "by_text_kind": {
+  "filing": {
+   "recalled": 4,
+   "cases": 6,
+   "recall": 0.667
+  },
+  "quote": {
+   "recalled": 7,
+   "cases": 7,
+   "recall": 1.0
+  },
+  "title": {
+   "recalled": 5,
+   "cases": 5,
+   "recall": 1.0
+  }
+ },
+ "by_mechanism": {
+  "carve_out": {
+   "cases": 1,
+   "flagged": 1
+  },
+  "revision": {
+   "cases": 1,
+   "flagged": 0
+  },
+  "source_hierarchy": {
+   "cases": 6,
+   "flagged": 6
+  },
+  "time_boundary": {
+   "cases": 6,
+   "flagged": 4
+  },
+  "trigger_basis": {
+   "cases": 3,
+   "flagged": 2
+  },
+  "vague_predicate": {
+   "cases": 12,
+   "flagged": 8
+  }
+ },
+ "excluded": [
+  "8",
+  "9",
+  "10",
+  "11",
+  "12",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "20",
+  "22",
+  "27",
+  "30",
+  "31",
+  "32",
+  "33",
+  "34",
+  "35"
+ ],
+ "cases": [
+  {
+   "case": "1",
+   "venue": "PM",
+   "text_kind": "quote",
+   "labels": [
+    "vague_predicate",
+    "source_hierarchy"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "trigger_basis",
+    "vague_predicate"
+   ],
+   "rules": [
+    "RR003",
+    "RR004",
+    "RR007"
+   ],
+   "recalled": true,
+   "matched": [
+    "source_hierarchy",
+    "vague_predicate"
+   ]
+  },
+  {
+   "case": "2",
+   "venue": "PM",
+   "text_kind": "title",
+   "labels": [
+    "vague_predicate"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "time_boundary",
+    "trigger_basis",
+    "vague_predicate"
+   ],
+   "rules": [
+    "RR001",
+    "RR002",
+    "RR003",
+    "RR004",
+    "RR007"
+   ],
+   "recalled": true,
+   "matched": [
+    "vague_predicate"
+   ]
+  },
+  {
+   "case": "3",
+   "venue": "PM",
+   "text_kind": "quote",
+   "labels": [
+    "vague_predicate"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "trigger_basis",
+    "vague_predicate"
+   ],
+   "rules": [
+    "RR003",
+    "RR004",
+    "RR007"
+   ],
+   "recalled": true,
+   "matched": [
+    "vague_predicate"
+   ]
+  },
+  {
+   "case": "4",
+   "venue": "PM",
+   "text_kind": "quote",
+   "labels": [
+    "source_hierarchy"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "trigger_basis"
+   ],
+   "rules": [
+    "RR003",
+    "RR004",
+    "RR005"
+   ],
+   "recalled": true,
+   "matched": [
+    "source_hierarchy"
+   ]
+  },
+  {
+   "case": "5",
+   "venue": "PM",
+   "text_kind": "quote",
+   "labels": [
+    "vague_predicate"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "time_boundary",
+    "trigger_basis",
+    "vague_predicate"
+   ],
+   "rules": [
+    "RR001",
+    "RR002",
+    "RR003",
+    "RR004",
+    "RR007"
+   ],
+   "recalled": true,
+   "matched": [
+    "vague_predicate"
+   ]
+  },
+  {
+   "case": "6",
+   "venue": "PM",
+   "text_kind": "title",
+   "labels": [
+    "vague_predicate",
+    "trigger_basis"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "time_boundary",
+    "trigger_basis",
+    "vague_predicate"
+   ],
+   "rules": [
+    "RR001",
+    "RR002",
+    "RR003",
+    "RR004",
+    "RR007"
+   ],
+   "recalled": true,
+   "matched": [
+    "trigger_basis",
+    "vague_predicate"
+   ]
+  },
+  {
+   "case": "7",
+   "venue": "PM",
+   "text_kind": "title",
+   "labels": [
+    "vague_predicate",
+    "trigger_basis"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "time_boundary",
+    "trigger_basis",
+    "vague_predicate"
+   ],
+   "rules": [
+    "RR001",
+    "RR002",
+    "RR003",
+    "RR004",
+    "RR007"
+   ],
+   "recalled": true,
+   "matched": [
+    "trigger_basis",
+    "vague_predicate"
+   ]
+  },
+  {
+   "case": "13",
+   "venue": "PM",
+   "text_kind": "quote",
+   "labels": [
+    "vague_predicate"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "time_boundary",
+    "trigger_basis",
+    "vague_predicate"
+   ],
+   "rules": [
+    "RR001",
+    "RR002",
+    "RR003",
+    "RR004",
+    "RR007"
+   ],
+   "recalled": true,
+   "matched": [
+    "vague_predicate"
+   ]
+  },
+  {
+   "case": "19",
+   "venue": "PM",
+   "text_kind": "title",
+   "labels": [
+    "source_hierarchy",
+    "time_boundary"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "time_boundary",
+    "trigger_basis",
+    "vague_predicate"
+   ],
+   "rules": [
+    "RR001",
+    "RR002",
+    "RR003",
+    "RR004",
+    "RR007"
+   ],
+   "recalled": true,
+   "matched": [
+    "source_hierarchy",
+    "time_boundary"
+   ]
+  },
+  {
+   "case": "21",
+   "venue": "K",
+   "text_kind": "filing",
+   "labels": [
+    "carve_out"
+   ],
+   "fired_categories": [
+    "carve_out",
+    "source_hierarchy",
+    "time_boundary"
+   ],
+   "rules": [
+    "RR002",
+    "RR005",
+    "RR010"
+   ],
+   "recalled": true,
+   "matched": [
+    "carve_out"
+   ]
+  },
+  {
+   "case": "23",
+   "venue": "K",
+   "text_kind": "title",
+   "labels": [
+    "vague_predicate"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "trigger_basis",
+    "vague_predicate"
+   ],
+   "rules": [
+    "RR003",
+    "RR004",
+    "RR007"
+   ],
+   "recalled": true,
+   "matched": [
+    "vague_predicate"
+   ]
+  },
+  {
+   "case": "24a",
+   "venue": "K",
+   "text_kind": "filing",
+   "labels": [
+    "time_boundary",
+    "vague_predicate"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "time_boundary",
+    "trigger_basis"
+   ],
+   "rules": [
+    "RR002",
+    "RR003",
+    "RR005"
+   ],
+   "recalled": true,
+   "matched": [
+    "time_boundary"
+   ]
+  },
+  {
+   "case": "24b",
+   "venue": "PM",
+   "text_kind": "quote",
+   "labels": [
+    "time_boundary",
+    "trigger_basis"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "time_boundary"
+   ],
+   "rules": [
+    "RR002",
+    "RR004"
+   ],
+   "recalled": true,
+   "matched": [
+    "time_boundary"
+   ]
+  },
+  {
+   "case": "25a",
+   "venue": "K",
+   "text_kind": "filing",
+   "labels": [
+    "vague_predicate",
+    "source_hierarchy",
+    "time_boundary"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "time_boundary",
+    "trigger_basis"
+   ],
+   "rules": [
+    "RR002",
+    "RR003",
+    "RR005"
+   ],
+   "recalled": true,
+   "matched": [
+    "source_hierarchy",
+    "time_boundary"
+   ]
+  },
+  {
+   "case": "25b",
+   "venue": "PM",
+   "text_kind": "quote",
+   "labels": [
+    "vague_predicate",
+    "source_hierarchy",
+    "time_boundary"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "trigger_basis"
+   ],
+   "rules": [
+    "RR003",
+    "RR004"
+   ],
+   "recalled": true,
+   "matched": [
+    "source_hierarchy"
+   ]
+  },
+  {
+   "case": "26",
+   "venue": "K",
+   "text_kind": "filing",
+   "labels": [
+    "revision"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "time_boundary"
+   ],
+   "rules": [
+    "RR002",
+    "RR004"
+   ],
+   "recalled": false,
+   "matched": []
+  },
+  {
+   "case": "28",
+   "venue": "K",
+   "text_kind": "filing",
+   "labels": [
+    "source_hierarchy",
+    "time_boundary"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "trigger_basis"
+   ],
+   "rules": [
+    "RR003",
+    "RR004"
+   ],
+   "recalled": true,
+   "matched": [
+    "source_hierarchy"
+   ]
+  },
+  {
+   "case": "29",
+   "venue": "K",
+   "text_kind": "filing",
+   "labels": [
+    "vague_predicate"
+   ],
+   "fired_categories": [
+    "source_hierarchy",
+    "trigger_basis"
+   ],
+   "rules": [
+    "RR003",
+    "RR004"
+   ],
+   "recalled": false,
+   "matched": []
+  }
+ ]
+}
