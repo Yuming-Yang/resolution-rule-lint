@@ -1,6 +1,6 @@
 # SPEC: Resolution Rule Lint
 
-Status: draft for the author's review, 2026-11-26. Facts below were checked on 2026-11-26 unless marked otherwise. Open decisions are listed at the end; nothing is implemented yet.
+Status: accepted, 2026-11-26. The author accepted the SPEC and the proposal for every decision D1–D10 ("全部按默认"); see the Decisions section and DECISIONS.md. Facts below were checked on 2026-11-26 unless marked otherwise.
 
 ## Problem
 
@@ -35,7 +35,7 @@ The corpus is public regulatory records: the contract terms that Kalshi and Poly
 | Journalist | About to quote a market's odds as "the chance that X happens" | `rrlint check rules.txt --card` | A one-page card in plain English: what the contract actually asks, which source decides, what happens in edge cases, and the ambiguity flags |
 | Researcher or commenter on CFTC event-contract policy | Wants evidence about rule quality across venues | The corpus report | Counts such as "share of filed contracts with no time zone on a deadline", "share of amendments that change the payout criterion or source", by venue, category and year |
 
-The tool works on any rule text the user supplies. The repository ships only CFTC-derived records and our own synthetic examples; it never fetches a venue's website. Reaching these users (for example a post on r/Kalshi or a prediction-market newsletter) is a public action and needs the author's approval when the time comes.
+The tool works on any rule text the user supplies. The repository ships only CFTC-derived records and our own synthetic examples; it never fetches a venue's website. Reaching these users (for example a post on r/Kalshi or a prediction-market newsletter) is a public action and needs the author's approval when the time comes (D10).
 
 ## Corpus: CFTC filings
 
@@ -195,9 +195,11 @@ Zero. CFTC pages are free, no model is called, and CI uses recorded fixtures. A 
 - **Disputes are reported by secondary sources.** Several case sources are crypto news sites. Case facts are attributed, and weakly sourced cases are marked.
 - **A rule linter cannot catch** oracle governance problems, operational settlement errors or manipulation of the source data. These are labelled out of scope in the recall evaluation.
 
-## Open decisions
+## Decisions (confirmed by the author, 2026-11-26)
 
-| ID | Decision | Proposal |
+Each proposal below was accepted as written. D2 and D3 are risk judgements about third-party terms that the author made and accepted; they are not legal conclusions.
+
+| ID | Decision | Confirmed choice |
 | --- | --- | --- |
 | D1 | What filing text may be committed | Commit filing IDs, URLs, SHA-256 hashes, extracted field values and quotations of at most one sentence (about 25 words) per field, with a link. Do not commit PDFs or full texts; the client downloads them into a git-ignored cache. Test fixtures are synthetic texts we write in the same layout |
 | D2 | Kalshi Data Terms and CFTC copies | Treat CFTC copies as public regulatory records, never touch kalshi.com, and apply D1's quotation limit. The author decides whether this is acceptable, especially if the repository becomes public |
