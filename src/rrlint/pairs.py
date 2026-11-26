@@ -66,3 +66,69 @@ def topic_table(kalshi: list[ListingRow], pmus: list[ListingRow]) -> list[tuple[
     k, p = by_topic(kalshi), by_topic(pmus)
     rows = [(t, len(k.get(t, [])), len(p.get(t, []))) for t in TOPICS]
     return sorted(rows, key=lambda r: (-(r[1] > 0 and r[2] > 0), -min(r[1], r[2]), r[0]))
+
+
+_TITLE_STOP = {
+    "will",
+    "the",
+    "be",
+    "of",
+    "in",
+    "on",
+    "a",
+    "an",
+    "by",
+    "for",
+    "at",
+    "to",
+    "contract",
+    "contracts",
+    "or",
+    "and",
+    "what",
+    "how",
+    "many",
+    "much",
+    "is",
+    "than",
+}
+
+
+def _title_tokens(title: str) -> set[str]:
+    title = re.sub(r"<[^>]*>|\{[^}]*\}|\([A-Z0-9]+\)", " ", title.lower())
+    return {t for t in re.findall(r"[a-z0-9&]+", title) if t not in _TITLE_STOP}
+
+
+def candidate_pairs(
+    kalshi: list[ListingRow], pmus: list[ListingRow], per_topic: int = 3
+) -> list[dict]:
+    """For each two-sided topic, Polymarket US filings matched to the most similar Kalshi title.
+
+    Within a topic, Polymarket US filings are taken newest first; the Kalshi match
+    is the highest title-token Jaccard, ties broken by the newer filing.
+    """
+    k_by, p_by = by_topic(kalshi), by_topic(pmus)
+    out = []
+    for topic in TOPICS:
+        ks, ps = k_by.get(topic, []), p_by.get(topic, [])
+        if not ks or not ps:
+            continue
+        for p in sorted(ps, key=lambda r: r.filing_id, reverse=True)[:per_topic]:
+            pt = _title_tokens(p.title)
+
+            def score(k: ListingRow, pt: set[str] = pt) -> tuple[float, int]:
+                kt = _title_tokens(k.title)
+                union = pt | kt
+                return (len(pt & kt) / len(union) if union else 0.0, k.filing_id)
+
+            best = max(ks, key=score)
+            out.append(
+                {
+                    "topic": topic,
+                    "pmus": p.filing_id,
+                    "pmus_title": p.title,
+                    "kalshi": best.filing_id,
+                    "kalshi_title": best.title,
+                }
+            )
+    return out

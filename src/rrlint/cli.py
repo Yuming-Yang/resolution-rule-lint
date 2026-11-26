@@ -267,6 +267,73 @@ def cmd_diff(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_eval_synthetic(args: argparse.Namespace) -> int:
+    from rrlint.corpus import cached_text, read_jsonl
+    from rrlint.eval_pairs import run
+    from rrlint.http import Fetcher
+
+    fetcher = Fetcher(Path(args.cache))
+    urls = {
+        (d["org"], d["filing_id"]): d["url"]
+        for d in read_jsonl(Path(args.data) / "documents.jsonl")
+        if d["role"] == "terms"
+    }
+    texts = {
+        f"{r['org']}:{r['filing_id']}": cached_text(fetcher, urls[(r["org"], r["filing_id"])])
+        for r in read_jsonl(Path(args.selection))
+    }
+    result = run(texts)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=1) + "\n")
+    print("| Edit | Field | Pairs | Field reported | Only that field |")
+    print("| --- | --- | --- | --- | --- |")
+    for name, s in result["perturbations"].items():
+        print(
+            f"| {name} | {s.get('field', '')} | {s['applied']} | {s['detection_rate']:.0%} | "
+            f"{s['exact_rate']:.0%} |"
+        )
+    return 0
+
+
+def cmd_eval_false_alarms(args: argparse.Namespace) -> int:
+    import hashlib
+
+    from rrlint.corpus import cached_text, read_jsonl, write_jsonl
+    from rrlint.eval_lint import precision_sample, stats
+    from rrlint.http import Fetcher
+
+    data = Path(args.data)
+    fetcher = Fetcher(Path(args.cache))
+    gold = {(r["org"], r["filing_id"]) for r in read_jsonl(Path(args.selection))}
+    sample = json.loads((data / "sample.json").read_text())["filings"]
+    in_sample = {
+        (k.split("-")[0], i) for k, ids in sample.items() if k.endswith("products") for i in ids
+    }
+    usable = {
+        (t["org"], t["filing_id"]): t["url"]
+        for t in read_jsonl(data / "document-text.jsonl")
+        if t["text_layer"]
+    }
+    pool = sorted(
+        (k for k in in_sample if k in usable and k not in gold),
+        key=lambda k: hashlib.sha256(f"fa:{k[0]}:{k[1]}".encode()).hexdigest(),
+    )[: args.n]
+    texts = {f"{o}:{i}": cached_text(fetcher, usable[(o, i)]) for o, i in pool}
+    summary, findings = stats(texts)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(summary, indent=1) + "\n")
+    sample_path = Path(args.sample_out)
+    if not sample_path.exists():  # never overwrite judgements already made
+        rows = [{**f, "judgement": None, "note": ""} for f in precision_sample(findings)]
+        write_jsonl(sample_path, rows)
+    print(json.dumps({k: v for k, v in summary.items() if k != "rules"}))
+    for rule, r in summary["rules"].items():
+        print(rule, r)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rrlint",
@@ -333,6 +400,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out")
     p.add_argument("--reviewed", action="store_true", help="test labels have been reviewed")
     p.set_defaults(func=cmd_eval_extraction)
+
+    p = ev_sub.add_parser("synthetic", parents=[common], help="diff on one-field edits")
+    p.add_argument("--selection", default="eval/gold/selection.jsonl")
+    p.add_argument("--out", default="results/diff-synthetic.json")
+    p.set_defaults(func=cmd_eval_synthetic)
+
+    p = ev_sub.add_parser("false-alarms", parents=[common], help="lint undisputed filings")
+    p.add_argument("--n", type=int, default=200)
+    p.add_argument("--selection", default="eval/gold/selection.jsonl")
+    p.add_argument("--out", default="results/false-alarms.json")
+    p.add_argument("--sample-out", default="eval/false-alarms/sample.jsonl")
+    p.set_defaults(func=cmd_eval_false_alarms)
 
     p = sub.add_parser("text", parents=[common], help="print the text of a filing PDF")
     p.add_argument("pdf", help="a PDF path, or ORG:FILING_ID from data/documents.jsonl")
