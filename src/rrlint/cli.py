@@ -334,6 +334,34 @@ def cmd_eval_false_alarms(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_eval_pairs(args: argparse.Namespace) -> int:
+    from rrlint.corpus import cached_text, read_jsonl
+    from rrlint.eval_pairs import real_pairs
+    from rrlint.http import Fetcher
+
+    fetcher = Fetcher(Path(args.cache))
+    urls = {
+        (d["org"], d["filing_id"]): d["url"]
+        for d in read_jsonl(Path(args.data) / "documents.jsonl")
+        if d["role"] == "terms"
+    }
+    labels = read_jsonl(Path(args.labels))
+    keys = {("QCEX", r["pmus"]) for r in labels} | {("KEX", r["kalshi"]) for r in labels}
+    texts = {k: cached_text(fetcher, urls[k]) for k in keys if k in urls}
+    result = real_pairs(labels, texts)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=1) + "\n")
+    print(f"{result['pairs_scored']} pairs; verdicts {result['verdicts']} (pending author review)")
+    print("| Field | Precision | Recall | Differ (labelled) |")
+    print("| --- | --- | --- | --- |")
+    for f, r in result["fields"].items():
+        print(f"| {f} | {r['precision']} | {r['recall']} | {r['tp'] + r['fn']} |")
+    a = result["all_fields"]
+    print(f"| all six | {a['precision']} | {a['recall']} | {a['tp'] + a['fn']} |")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rrlint",
@@ -412,6 +440,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", default="results/false-alarms.json")
     p.add_argument("--sample-out", default="eval/false-alarms/sample.jsonl")
     p.set_defaults(func=cmd_eval_false_alarms)
+
+    p = ev_sub.add_parser("pairs", parents=[common], help="diff on real cross-venue pairs")
+    p.add_argument("--labels", default="eval/pairs/labels.jsonl")
+    p.add_argument("--out", default="results/diff-pairs.json")
+    p.set_defaults(func=cmd_eval_pairs)
 
     p = sub.add_parser("text", parents=[common], help="print the text of a filing PDF")
     p.add_argument("pdf", help="a PDF path, or ORG:FILING_ID from data/documents.jsonl")

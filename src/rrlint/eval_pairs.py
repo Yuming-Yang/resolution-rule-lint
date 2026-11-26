@@ -131,3 +131,65 @@ def run(texts: dict[str, str]) -> dict:
         for name, s in per.items()
     }
     return {"perturbations": summary, "errors": errors}
+
+
+PAIR_FIELDS = (
+    "source_primary",
+    "trigger_basis",
+    "timezone",
+    "comparator",
+    "revisions",
+    "carve_out",
+)
+
+
+def real_pairs(labels: list[dict], texts: dict[tuple[str, int], str]) -> dict:
+    """Score diff's per-field difference flags against hand labels on real pairs.
+
+    Only pairs labelled as having the same underlying are scored. For each of
+    ``PAIR_FIELDS``, a pair is a positive when the label says the two rules
+    differ on that field.
+    """
+    from rrlint.diff import diff_specs
+
+    counts = {f: {"tp": 0, "fp": 0, "fn": 0, "tn": 0} for f in PAIR_FIELDS}
+    verdicts: dict[str, int] = defaultdict(int)
+    rows = []
+    for label in labels:
+        if not label["same_underlying"]:
+            continue
+        a, b = texts[("QCEX", label["pmus"])], texts[("KEX", label["kalshi"])]
+        result = diff_specs(extract(a), extract(b), a, b)
+        verdicts[result.verdict] += 1
+        reported = {d.field for d in result.differences}
+        for f in PAIR_FIELDS:
+            truth, said = label["differs"][f], f in reported
+            key = "tp" if truth and said else "fp" if said else "fn" if truth else "tn"
+            counts[f][key] += 1
+        rows.append(
+            {
+                "pmus": label["pmus"],
+                "kalshi": label["kalshi"],
+                "verdict": result.verdict,
+                "reported": sorted(reported & set(PAIR_FIELDS)),
+                "labelled": sorted(f for f, v in label["differs"].items() if v),
+            }
+        )
+
+    def pr(c: dict) -> dict:
+        p = c["tp"] / (c["tp"] + c["fp"]) if c["tp"] + c["fp"] else None
+        r = c["tp"] / (c["tp"] + c["fn"]) if c["tp"] + c["fn"] else None
+        return {
+            **c,
+            "precision": None if p is None else round(p, 3),
+            "recall": None if r is None else round(r, 3),
+        }
+
+    total = {k: sum(c[k] for c in counts.values()) for k in ("tp", "fp", "fn", "tn")}
+    return {
+        "pairs_scored": len(rows),
+        "verdicts": dict(verdicts),
+        "fields": {f: pr(c) for f, c in counts.items()},
+        "all_fields": pr(total),
+        "pairs": rows,
+    }

@@ -100,7 +100,7 @@ def _title_tokens(title: str) -> set[str]:
 
 
 def candidate_pairs(
-    kalshi: list[ListingRow], pmus: list[ListingRow], per_topic: int = 3
+    kalshi: list[ListingRow], pmus: list[ListingRow], per_topic: int = 8
 ) -> list[dict]:
     """For each two-sided topic, Polymarket US filings matched to the most similar Kalshi title.
 

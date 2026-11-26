@@ -1,0 +1,59 @@
+{
+ "filings": 200,
+ "warn_or_error_per_filing": 2.12,
+ "filings_with_no_warning": 5,
+ "rules": {
+  "RR001": {
+   "filings_flagged_share": 0.03,
+   "warn": 3,
+   "error": 3
+  },
+  "RR002": {
+   "filings_flagged_share": 0.755,
+   "warn": 151
+  },
+  "RR003": {
+   "filings_flagged_share": 0.255,
+   "warn": 44,
+   "info": 7
+  },
+  "RR004": {
+   "filings_flagged_share": 0.265,
+   "warn": 44,
+   "error": 9
+  },
+  "RR005": {
+   "filings_flagged_share": 0.325,
+   "warn": 65
+  },
+  "RR006": {
+   "filings_flagged_share": 0.015,
+   "warn": 3
+  },
+  "RR007": {
+   "filings_flagged_share": 0.07,
+   "warn": 14
+  },
+  "RR008": {
+   "filings_flagged_share": 0.21,
+   "info": 42
+  },
+  "RR009": {
+   "filings_flagged_share": 0.995,
+   "info": 199
+  },
+  "RR010": {
+   "filings_flagged_share": 0.445,
+   "warn": 81,
+   "info": 8
+  },
+  "RR011": {
+   "filings_flagged_share": 0.01,
+   "warn": 2
+  },
+  "RR013": {
+   "filings_flagged_share": 0.02,
+   "warn": 4
+  }
+ }
+}
