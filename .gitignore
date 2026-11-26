@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environments and secrets
+.venv/
+.env
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Downloaded CFTC documents and page cache. Filing text is never committed
+# (DECISIONS.md, D1); the client re-downloads it.
+cache/
