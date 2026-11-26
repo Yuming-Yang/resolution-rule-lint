@@ -1,0 +1,556 @@
+{
+ "split": "test",
+ "filings": 29,
+ "overall_accuracy": 0.876,
+ "fields": {
+  "source_primary": {
+   "correct": 25,
+   "n": 29,
+   "accuracy": 0.862
+  },
+  "source_kind": {
+   "correct": 16,
+   "n": 29,
+   "accuracy": 0.552
+  },
+  "source_fallbacks": {
+   "correct": 29,
+   "n": 29,
+   "accuracy": 1.0
+  },
+  "source_order": {
+   "correct": 29,
+   "n": 29,
+   "accuracy": 1.0
+  },
+  "source_binding": {
+   "correct": 29,
+   "n": 29,
+   "accuracy": 1.0
+  },
+  "window_inclusive": {
+   "correct": 25,
+   "n": 29,
+   "accuracy": 0.862
+  },
+  "timezone": {
+   "correct": 29,
+   "n": 29,
+   "accuracy": 1.0
+  },
+  "unzoned_time": {
+   "correct": 27,
+   "n": 29,
+   "accuracy": 0.931
+  },
+  "trigger_basis": {
+   "correct": 17,
+   "n": 29,
+   "accuracy": 0.586
+  },
+  "comparator": {
+   "correct": 23,
+   "n": 29,
+   "accuracy": 0.793
+  },
+  "revisions": {
+   "correct": 22,
+   "n": 29,
+   "accuracy": 0.759
+  },
+  "early_expiration": {
+   "correct": 28,
+   "n": 29,
+   "accuracy": 0.966
+  },
+  "carve_out": {
+   "correct": 27,
+   "n": 29,
+   "accuracy": 0.931
+  },
+  "discretion": {
+   "correct": 29,
+   "n": 29,
+   "accuracy": 1.0
+  },
+  "vague_terms": {
+   "correct": 26,
+   "n": 29,
+   "accuracy": 0.897
+  }
+ },
+ "errors": [
+  {
+   "org": "KEX",
+   "filing_id": 52717,
+   "field": "source_kind",
+   "gold": "official_statement",
+   "predicted": "other"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 52717,
+   "field": "vague_terms",
+   "gold": [
+    "hit"
+   ],
+   "predicted": [
+    "agreement"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 54329,
+   "field": "source_primary",
+   "gold": "united states congress",
+   "predicted": "united states congress type: the type of contract is an event contract"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 54329,
+   "field": "trigger_basis",
+   "gold": [
+    "occurs"
+   ],
+   "predicted": [
+    "published_by_source"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 54329,
+   "field": "comparator",
+   "gold": [
+    ">="
+   ],
+   "predicted": []
+  },
+  {
+   "org": "KEX",
+   "filing_id": 54335,
+   "field": "comparator",
+   "gold": [
+    ">",
+    "<",
+    "between"
+   ],
+   "predicted": [
+    "between"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 54561,
+   "field": "trigger_basis",
+   "gold": [
+    "published_by_source"
+   ],
+   "predicted": "not_stated"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 54561,
+   "field": "revisions",
+   "gold": "first_release",
+   "predicted": "latest_before_expiration"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 55378,
+   "field": "source_kind",
+   "gold": "official_statement",
+   "predicted": "other"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 55378,
+   "field": "trigger_basis",
+   "gold": [
+    "occurs"
+   ],
+   "predicted": "not_stated"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 56427,
+   "field": "source_kind",
+   "gold": "official_statement",
+   "predicted": "other"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 56427,
+   "field": "trigger_basis",
+   "gold": [
+    "announced"
+   ],
+   "predicted": [
+    "published_by_source"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 56468,
+   "field": "source_kind",
+   "gold": "official_statement",
+   "predicted": "other"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 56468,
+   "field": "trigger_basis",
+   "gold": [
+    "published_by_source"
+   ],
+   "predicted": "not_stated"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 56468,
+   "field": "revisions",
+   "gold": "first_release",
+   "predicted": "latest_before_expiration"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 56663,
+   "field": "source_kind",
+   "gold": "official_data",
+   "predicted": "other"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 56663,
+   "field": "comparator",
+   "gold": [],
+   "predicted": [
+    ">="
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 64872,
+   "field": "source_primary",
+   "gold": "academy of television arts & sciences",
+   "predicted": "official website"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 64872,
+   "field": "source_kind",
+   "gold": "official_statement",
+   "predicted": "other"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 64872,
+   "field": "window_inclusive",
+   "gold": "not_stated",
+   "predicted": "stated"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 64872,
+   "field": "trigger_basis",
+   "gold": [
+    "announced"
+   ],
+   "predicted": [
+    "published_by_source"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 64872,
+   "field": "carve_out",
+   "gold": [
+    "death",
+    "cancellation",
+    "postponement",
+    "last_traded_price"
+   ],
+   "predicted": [
+    "death",
+    "last_traded_price",
+    "postponement"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 65150,
+   "field": "source_primary",
+   "gold": "country music association",
+   "predicted": "official website"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 65150,
+   "field": "source_kind",
+   "gold": "official_statement",
+   "predicted": "other"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 65150,
+   "field": "window_inclusive",
+   "gold": "not_stated",
+   "predicted": "stated"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 65150,
+   "field": "trigger_basis",
+   "gold": [
+    "announced"
+   ],
+   "predicted": [
+    "published_by_source"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 65745,
+   "field": "source_kind",
+   "gold": "official_data",
+   "predicted": "other"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 65745,
+   "field": "window_inclusive",
+   "gold": "not_stated",
+   "predicted": "stated"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 65745,
+   "field": "unzoned_time",
+   "gold": "no",
+   "predicted": "yes"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 65856,
+   "field": "source_kind",
+   "gold": "official_statement",
+   "predicted": "other"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 65856,
+   "field": "trigger_basis",
+   "gold": [
+    "confirmed",
+    "reported"
+   ],
+   "predicted": [
+    "reported"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 66857,
+   "field": "source_primary",
+   "gold": "pyth network",
+   "predicted": "official website"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 66857,
+   "field": "source_kind",
+   "gold": "official_data",
+   "predicted": "other"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 66857,
+   "field": "window_inclusive",
+   "gold": "stated",
+   "predicted": "not_stated"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 66857,
+   "field": "unzoned_time",
+   "gold": "no",
+   "predicted": "yes"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 66962,
+   "field": "comparator",
+   "gold": [
+    ">"
+   ],
+   "predicted": [
+    "=="
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 66962,
+   "field": "carve_out",
+   "gold": [
+    "death",
+    "cancellation",
+    "postponement",
+    "last_traded_price"
+   ],
+   "predicted": [
+    "cancellation",
+    "death",
+    "last_traded_price"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 68314,
+   "field": "revisions",
+   "gold": "first_release",
+   "predicted": "latest_before_expiration"
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 61120,
+   "field": "source_kind",
+   "gold": "official_data",
+   "predicted": "official_statement"
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 61120,
+   "field": "revisions",
+   "gold": "latest_before_expiration",
+   "predicted": "not_stated"
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 61305,
+   "field": "source_kind",
+   "gold": "official_data",
+   "predicted": "other"
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 61305,
+   "field": "trigger_basis",
+   "gold": [
+    "published_by_source"
+   ],
+   "predicted": [
+    "occurs"
+   ]
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 61371,
+   "field": "vague_terms",
+   "gold": [],
+   "predicted": [
+    "approve"
+   ]
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 61378,
+   "field": "vague_terms",
+   "gold": [],
+   "predicted": [
+    "approve"
+   ]
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 61382,
+   "field": "source_kind",
+   "gold": "official_statement",
+   "predicted": "official_data"
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 61382,
+   "field": "trigger_basis",
+   "gold": [
+    "confirmed"
+   ],
+   "predicted": [
+    "published_by_source"
+   ]
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 61382,
+   "field": "revisions",
+   "gold": "latest_before_expiration",
+   "predicted": "not_stated"
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 63865,
+   "field": "trigger_basis",
+   "gold": [
+    "confirmed"
+   ],
+   "predicted": [
+    "published_by_source"
+   ]
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 65321,
+   "field": "comparator",
+   "gold": [
+    ">",
+    "<",
+    ">=",
+    "<=",
+    "between",
+    "=="
+   ],
+   "predicted": [
+    ">"
+   ]
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 65321,
+   "field": "revisions",
+   "gold": "first_release",
+   "predicted": "latest_before_expiration"
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 68421,
+   "field": "trigger_basis",
+   "gold": [
+    "published_by_source"
+   ],
+   "predicted": [
+    "occurs"
+   ]
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 68421,
+   "field": "comparator",
+   "gold": [
+    ">="
+   ],
+   "predicted": []
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 68421,
+   "field": "revisions",
+   "gold": "first_release",
+   "predicted": "latest_before_expiration"
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 68421,
+   "field": "early_expiration",
+   "gold": "yes",
+   "predicted": "not_stated"
+  }
+ ]
+}

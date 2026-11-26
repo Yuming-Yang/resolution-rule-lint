@@ -1,0 +1,60 @@
+{"category": "other", "filing_id": 60601, "org": "KEX", "split": "dev", "title": "Will the DOJ file suit challenging California's Cap-and-Invest Program in time period?"}
+{"category": "politics", "filing_id": 55378, "org": "KEX", "split": "test", "title": "Will leader be removed from office by the legislature before date"}
+{"category": "sports", "filing_id": 56698, "org": "KEX", "split": "dev", "title": "Will participantcategory come in first at Fanatics Games"}
+{"category": "economics", "filing_id": 68314, "org": "KEX", "split": "test", "title": "Will Carbon Arcs Pet Retail Array value be abovebelowexactlyat leastat mostbetween value inat time period"}
+{"category": "tech_science", "filing_id": 52007, "org": "KEX", "split": "dev", "title": "Will the FAA record SpaceX launching rocket by date?"}
+{"category": "weather", "filing_id": 67699, "org": "KEX", "split": "test", "title": "How many days will the official daily snowfall in Chicago be <above/below/exactly/at least/at most/between> <value> inches <time period>? (Scalar)"}
+{"category": "crypto", "filing_id": 54141, "org": "KEX", "split": "dev", "title": "Will the spot price of Dogecoin be above/below price before date at time?"}
+{"category": "culture", "filing_id": 65150, "org": "KEX", "split": "test", "title": "Will <above/below/exactly/at least/at most/between> <count> nominees for <award> at the <year> Country Music Association Awards be <characteristic>?"}
+{"category": "financial", "filing_id": 57991, "org": "KEX", "split": "dev", "title": "?\"Will Solana have more trades than the NASDAQ on any day before <date> according to flipthe.market?\"?"}
+{"category": "other", "filing_id": 56468, "org": "KEX", "split": "test", "title": "Will the EPA set biomassbased diesel renewable volume obligation for year at abovebelowbetweenexactlyat least count"}
+{"category": "politics", "filing_id": 53874, "org": "KEX", "split": "dev", "title": "Will a song/album by artist reach a peak above/below/between/equal to count on the Billboard chart?"}
+{"category": "sports", "filing_id": 66962, "org": "KEX", "split": "test", "title": "Will <team> win <time period> of <B.LEAGUE game>?"}
+{"category": "economics", "filing_id": 55091, "org": "KEX", "split": "dev", "title": "Will tariff be dropped or changed by date?"}
+{"category": "tech_science", "filing_id": 56663, "org": "KEX", "split": "test", "title": "Will a paper with an AI as an author be published at conferencejournal before date"}
+{"category": "weather", "filing_id": 64450, "org": "KEX", "split": "dev", "title": "Will there be <above/below/exactly/at least/between> <value> of snowfall at Banff Sunshine Village Ski & Snowboard Resort <time period>?"}
+{"category": "crypto", "filing_id": 54668, "org": "KEX", "split": "test", "title": "Will cryptocurrency cross price 1 or price 2 first?"}
+{"category": "culture", "filing_id": 53895, "org": "KEX", "split": "dev", "title": "Will movie be announced before date?"}
+{"category": "financial", "filing_id": 61314, "org": "KEX", "split": "test", "title": "Will USDC market capitalization exceed <percentage> of USDT market capitalization <time period>?"}
+{"category": "other", "filing_id": 56218, "org": "KEX", "split": "dev", "title": "Will the next new Mac OS name be name"}
+{"category": "politics", "filing_id": 54329, "org": "KEX", "split": "test", "title": "Will there be count objections raised by Members of Congress to the electoral ballots of any states in election year?"}
+{"category": "sports", "filing_id": 63822, "org": "KEX", "split": "dev", "title": "Will <team> win <time period> of Penn State's first home game of the 2027 NCAA Division I Men's Volleyball season?"}
+{"category": "economics", "filing_id": 47832, "org": "KEX", "split": "dev", "title": "Will student debt be forgiven?"}
+{"category": "tech_science", "filing_id": 56394, "org": "KEX", "split": "dev", "title": "What will AI models performance be on METRs task length evaluation"}
+{"category": "weather", "filing_id": 64318, "org": "KEX", "split": "test", "title": "Will there be <above/below/exactly/at least/between> <value> of snowfall at Bald Mountain Ski Area <time period>?"}
+{"category": "crypto", "filing_id": 54920, "org": "KEX", "split": "dev", "title": "Will Trump issue a cryptocurrency executive order on day one of his presidency?"}
+{"category": "culture", "filing_id": 56427, "org": "KEX", "split": "test", "title": "Will show have a spinoff announced before date"}
+{"category": "other", "filing_id": 55708, "org": "KEX", "split": "dev", "title": "Will person host SNL in season"}
+{"category": "politics", "filing_id": 65856, "org": "KEX", "split": "test", "title": "Will <entity> win the November 3, 2026, general election for U.S. House District 1 in North Carolina?"}
+{"category": "sports", "filing_id": 66812, "org": "KEX", "split": "dev", "title": "Will <stat> be recorded by <entity> <time period> of <NBA game>?"}
+{"category": "economics", "filing_id": 66857, "org": "KEX", "split": "test", "title": "Will the U.S. 10-year Treasury yield be lower 20 trading days after Brent Crude Oil is first priced <above/below/exactly/at least/at most/between> <value> on any day before March 31, 2027?"}
+{"category": "tech_science", "filing_id": 68301, "org": "KEX", "split": "dev", "title": "Will Carbon Arcs AI Chat Apps Array value be abovebelowexactlyat leastat mostbetween value inat time period"}
+{"category": "weather", "filing_id": 52717, "org": "KEX", "split": "test", "title": "Will India meet climate goal?"}
+{"category": "crypto", "filing_id": 68013, "org": "KEX", "split": "dev", "title": "Will Bitcoin's mining difficulty be <above/below/exactly/at least/at most/between> <value> <in/at> <time period>?"}
+{"category": "culture", "filing_id": 64872, "org": "KEX", "split": "test", "title": "Will <above/below/exactly/at least/at most/between> <count> nominees for <award> at the 2027 Primetime Emmy Awards be women?"}
+{"category": "other", "filing_id": 54266, "org": "KEX", "split": "dev", "title": "Will the CFPB be eliminated?"}
+{"category": "politics", "filing_id": 65745, "org": "KEX", "split": "test", "title": "Will <party> hold <above/below/exactly/at least/at most/between> <count> seats in the House of Representatives of Wyoming after the November 3, 2026, general election?"}
+{"category": "sports", "filing_id": 66754, "org": "KEX", "split": "dev", "title": "Will <stat> be recorded by <entity> <time period> of the London Lions vs. Surrey 89ers game on November 13, 2026?"}
+{"category": "economics", "filing_id": 54561, "org": "KEX", "split": "test", "title": "Will U.S. real GDP growth in year be above/below/between/exactly/at least count after Issuance and before date?"}
+{"category": "tech_science", "filing_id": 55546, "org": "KEX", "split": "dev", "title": "Will person launch a metaverse before date"}
+{"category": "weather", "filing_id": 54335, "org": "KEX", "split": "test", "title": "Will the high temperature in Los Angeles be greater than/less than/between degrees?"}
+{"category": "other", "filing_id": 63395, "org": "QCEX", "split": "dev", "title": "Workforce Announcements Contracts (WAC)"}
+{"category": "economics", "filing_id": 64974, "org": "QCEX", "split": "test", "title": "BLS CPI-U Prescription Drugs 12-Month Change Contracts (RXCPC)"}
+{"category": "financial", "filing_id": 64988, "org": "QCEX", "split": "dev", "title": "BLS Real Average Hourly Earnings Contracts (RAHEC)"}
+{"category": "politics", "filing_id": 61382, "org": "QCEX", "split": "test", "title": "Vote Margin Contract (VMC)"}
+{"category": "sports", "filing_id": 61370, "org": "QCEX", "split": "dev", "title": "Cricket Player Next Team Contract (PNTCC)"}
+{"category": "weather", "filing_id": 68421, "org": "QCEX", "split": "test", "title": "Earthquake Contracts (EC)"}
+{"category": "crypto", "filing_id": 63814, "org": "QCEX", "split": "dev", "title": "Token Launch Contracts (TKLC)"}
+{"category": "culture", "filing_id": 61120, "org": "QCEX", "split": "test", "title": "Cultural Chart Position Contract (CCPC)"}
+{"category": "tech_science", "filing_id": 65611, "org": "QCEX", "split": "dev", "title": "SpaceX Rocket Launch Contracts (RLCSPX)"}
+{"category": "other", "filing_id": 61305, "org": "QCEX", "split": "test", "title": "VOLC"}
+{"category": "economics", "filing_id": 64688, "org": "QCEX", "split": "dev", "title": "United States Food and Nutrition Statistic Contracts (USFNSC)"}
+{"category": "financial", "filing_id": 64914, "org": "QCEX", "split": "test", "title": "BNB Price Contracts (CPCBNB)"}
+{"category": "politics", "filing_id": 62955, "org": "QCEX", "split": "dev", "title": "US Governor Count Contracts (USGOVCC)"}
+{"category": "sports", "filing_id": 61378, "org": "QCEX", "split": "test", "title": "Basketball Player Next Team Contract (PNTCBK)"}
+{"category": "weather", "filing_id": 65010, "org": "QCEX", "split": "dev", "title": "Rainfall Contracts (RAINC)"}
+{"category": "other", "filing_id": 63865, "org": "QCEX", "split": "test", "title": "United States Gubernatorial Comparative Margin of Victory Contracts (CMOVCUSG)"}
+{"category": "economics", "filing_id": 61359, "org": "QCEX", "split": "dev", "title": "Shipping Traffic Statistic Contract (STSC)"}
+{"category": "financial", "filing_id": 65321, "org": "QCEX", "split": "test", "title": "Silver Price Contracts (CPAG)"}
+{"category": "politics", "filing_id": 63808, "org": "QCEX", "split": "dev", "title": "Billboard Ranking Contracts (BBRC)"}
+{"category": "sports", "filing_id": 61371, "org": "QCEX", "split": "test", "title": "Rugby Player Next Team Contract (PNTCRU)"}

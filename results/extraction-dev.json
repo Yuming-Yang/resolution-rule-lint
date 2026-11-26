@@ -1,0 +1,220 @@
+{
+ "split": "dev",
+ "filings": 31,
+ "overall_accuracy": 0.974,
+ "fields": {
+  "source_primary": {
+   "correct": 31,
+   "n": 31,
+   "accuracy": 1.0
+  },
+  "source_kind": {
+   "correct": 30,
+   "n": 31,
+   "accuracy": 0.968
+  },
+  "source_fallbacks": {
+   "correct": 31,
+   "n": 31,
+   "accuracy": 1.0
+  },
+  "source_order": {
+   "correct": 31,
+   "n": 31,
+   "accuracy": 1.0
+  },
+  "source_binding": {
+   "correct": 31,
+   "n": 31,
+   "accuracy": 1.0
+  },
+  "window_inclusive": {
+   "correct": 31,
+   "n": 31,
+   "accuracy": 1.0
+  },
+  "timezone": {
+   "correct": 31,
+   "n": 31,
+   "accuracy": 1.0
+  },
+  "unzoned_time": {
+   "correct": 31,
+   "n": 31,
+   "accuracy": 1.0
+  },
+  "trigger_basis": {
+   "correct": 27,
+   "n": 31,
+   "accuracy": 0.871
+  },
+  "comparator": {
+   "correct": 29,
+   "n": 31,
+   "accuracy": 0.935
+  },
+  "revisions": {
+   "correct": 31,
+   "n": 31,
+   "accuracy": 1.0
+  },
+  "early_expiration": {
+   "correct": 31,
+   "n": 31,
+   "accuracy": 1.0
+  },
+  "carve_out": {
+   "correct": 31,
+   "n": 31,
+   "accuracy": 1.0
+  },
+  "discretion": {
+   "correct": 31,
+   "n": 31,
+   "accuracy": 1.0
+  },
+  "vague_terms": {
+   "correct": 26,
+   "n": 31,
+   "accuracy": 0.839
+  }
+ },
+ "errors": [
+  {
+   "org": "KEX",
+   "filing_id": 52007,
+   "field": "vague_terms",
+   "gold": [],
+   "predicted": [
+    "launch"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 54266,
+   "field": "vague_terms",
+   "gold": [],
+   "predicted": [
+    "eliminate"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 55546,
+   "field": "vague_terms",
+   "gold": [
+    "metaverse"
+   ],
+   "predicted": []
+  },
+  {
+   "org": "KEX",
+   "filing_id": 56218,
+   "field": "trigger_basis",
+   "gold": [
+    "announced"
+   ],
+   "predicted": [
+    "confirmed"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 60601,
+   "field": "trigger_basis",
+   "gold": [
+    "occurs"
+   ],
+   "predicted": [
+    "published_by_source"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 60601,
+   "field": "vague_terms",
+   "gold": [],
+   "predicted": [
+    "suit"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 66754,
+   "field": "comparator",
+   "gold": [
+    ">",
+    "<",
+    "==",
+    ">=",
+    "<=",
+    "between"
+   ],
+   "predicted": [
+    "<",
+    "<=",
+    "==",
+    ">",
+    ">="
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 66812,
+   "field": "comparator",
+   "gold": [
+    ">",
+    "<",
+    "==",
+    ">=",
+    "<=",
+    "between"
+   ],
+   "predicted": [
+    "<",
+    "<=",
+    "==",
+    ">"
+   ]
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 61370,
+   "field": "vague_terms",
+   "gold": [],
+   "predicted": [
+    "approve"
+   ]
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 62955,
+   "field": "trigger_basis",
+   "gold": [
+    "confirmed"
+   ],
+   "predicted": [
+    "published_by_source"
+   ]
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 63814,
+   "field": "source_kind",
+   "gold": "other",
+   "predicted": "official_data"
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 65611,
+   "field": "trigger_basis",
+   "gold": [
+    "occurs"
+   ],
+   "predicted": [
+    "announced",
+    "occurs"
+   ]
+  }
+ ]
+}
