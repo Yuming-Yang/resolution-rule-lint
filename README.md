@@ -1,86 +1,114 @@
 # resolution-rule-lint
 
-Lint and compare prediction-market resolution rules, built on public CFTC filings.
+Prediction-market contracts with the same headline can settle differently because their resolution rules name different sources, cut-offs and edge cases; `rrlint` reads the rule text, flags what it leaves open, and compares two rules field by field.
 
-Work in progress. The scope, evaluation plan and acceptance criteria are in [SPEC.md](SPEC.md); decisions are in [DECISIONS.md](DECISIONS.md).
+It is built on the contract terms that Kalshi and Polymarket US file with the CFTC, which are public regulatory records. It uses regular expressions only: no language model, no price data, and no scraping of either venue's website.
 
-## Corpus
+> **Status.** Every evaluation label in this repository is a draft, **pending review**. Figures marked *pending review* are not yet results.
 
-Kalshi (`KEX`) and Polymarket US (`QCEX`) file the terms of their event contracts with the CFTC. `rrlint corpus` reads the CFTC's public filing listings, draws a stratified sample and downloads the terms and redline PDFs for it. Only metadata, URLs and SHA-256 hashes are committed; the PDFs stay in a git-ignored `cache/` (DECISIONS.md, D1).
-
-```bash
-uv run rrlint corpus index      # all listing pages, metadata only (about 220 requests)
-uv run rrlint corpus sample     # data/sample.json: about 400 filings, stratified
-uv run rrlint corpus fetch      # terms and redline PDFs for the sample (about 800 requests)
-uv run rrlint corpus extract    # text of each terms PDF, data/document-text.jsonl
-uv run rrlint corpus redlines   # check redline parsing against the clean filing
-uv run rrlint corpus stats --out docs/corpus.md
-```
-
-Requests are spaced two seconds apart and cached, so a second run sends none. The current numbers are in [docs/corpus.md](docs/corpus.md).
-
-To read one filing:
+## Demo
 
 ```bash
-uv run rrlint text KEX:47832 --sections    # a filing in the sample, or a PDF path
+uv sync
+uv run rrlint check examples/suit.txt
 ```
 
-## Extraction
-
-`rrlint.extract` turns rule text into a `RuleSpec` with regular expressions only. Every field keeps the character span it came from.
-
-```bash
-uv run rrlint eval extraction --split dev    # results/extraction-dev.json
-uv run rrlint eval extraction --split test   # results/extraction-test.json
+```text
+warn  RR001 The rule has a deadline but names no time zone.
+warn  RR002 The rule does not say whether the first and last moments of the period count.
+warn  RR003 The rule does not say whether the event must happen, be announced, be reported or be confirmed by the deadline.
+warn  RR004 The outcome rests on media reporting with no rule for conflicting reports.  [at "a consensus of credible reporting"]
+warn  RR005 Only one source (consensus of credible reporting) is named and nothing says what happens if it is late, wrong or discontinued.  [at "a consensus of credible reporting"]
+warn  RR007 "suit" decides the outcome and is not defined in the rule.  [at "suit"]
+0 errors, 6 warnings, 0 notes
 ```
 
-The gold set is 60 filings (40 Kalshi, 20 Polymarket US) split before any rule was written: 31 dev, 29 test. Rules were tuned on dev only and frozen before the test labels were drafted. Accuracy over 15 fields:
+`examples/suit.txt` is a synthetic rule shaped like the 2025 "Zelensky suit" dispute. Other uses:
 
-| Split | Filings | Field accuracy | Status |
-| --- | --- | --- | --- |
-| dev | 31 | 97.4% | labels adjudicated against the text |
-| test | 29 | 87.6% | **pending author review**; not a result yet |
+| Who | Command | Output |
+| --- | --- | --- |
+| A trader hedging "the same event" on two venues | `rrlint diff a.txt b.txt` | the fields that differ, each with a scenario in which the two contracts settle differently |
+| A journalist about to quote odds | `rrlint check rules.txt --card` | a one-page plain-English card: what decides the contract, edge cases, ambiguities |
+| A researcher | `rrlint report` | [docs/report.md](docs/report.md) and `docs/report.html`: rule quality by venue and year, and what amendments change |
 
-The gap between dev and test is the overfitting the split exists to measure. The weakest fields on test are `source_kind` and `trigger_basis`, which depend on judgement more than on wording. Labelling rules are in [eval/gold/GUIDELINES.md](eval/gold/GUIDELINES.md).
+`rrlint check` also takes a PDF or a downloaded filing (`KEX:56214`), reads standard input with `-`, prints JSON with `--json`, and exits with status 1 when it finds an error, so it can run in CI over a rule file.
 
-## Lint and compare
+## Results
 
-```bash
-uv run rrlint check examples/suit.txt           # findings, exit code 1 on an error
-uv run rrlint check examples/suit.txt --card    # one-page plain-English card
-uv run rrlint check KEX:<filing id> --json      # a downloaded filing, as JSON
-uv run rrlint diff QCEX:63372 KEX:56214         # two rules, with splitting scenarios
-```
-
-The 13 lint rules (RR001–RR013) are listed in [SPEC.md](SPEC.md). On a synthetic rule modelled on the 2025 "suit" dispute, `rrlint check` reports six warnings: no time zone, no boundary rule, no trigger basis, media consensus with no rule for conflicts, no fallback source, and the undefined word "suit".
-
-### Evaluation
-
-All labels below are drafts, **pending review**.
+Every number comes from one command; outputs are in `results/`. All labels are pending review.
 
 | Evaluation | Command | Result |
 | --- | --- | --- |
-| One-field edits to the 60 gold filings | `rrlint eval synthetic` | the edited field is reported in 85–100% of pairs, depending on the field; whitespace and wording edits produce no difference in all 100 control pairs |
-| 24 real Kalshi / Polymarket US pairs on the same underlying | `rrlint eval pairs` | all 24 judged materially different; per-field difference detection precision 0.71, recall 0.88 over six fields |
-| False alarms on 200 filings with no known dispute | `rrlint eval false-alarms` | 2.1 warnings or errors per filing; 38 of 48 judged findings are real gaps (79%), 24 of 34 excluding the carve-out rule (71%) |
+| Field extraction, 31 dev filings | `rrlint eval extraction --split dev` | 97.4% over 15 fields (rules tuned here) |
+| Field extraction, 29 held-out test filings | `rrlint eval extraction --split test` | 87.6%, *pending review* |
+| Dispute recall, 18 cases with rule text | `rrlint eval disputes` | 16 of 18 flagged in the dispute's category; 4 of 6 on full filings, see below |
+| False alarms, 200 filings with no known dispute | `rrlint eval false-alarms` | 2.1 warnings per filing; 38 of 48 judged findings are real gaps (79%) |
+| Real Kalshi / Polymarket US pairs (24) | `rrlint eval pairs` | per-field difference detection: precision 0.71, recall 0.88 |
+| One-field edits to 60 filings | `rrlint eval synthetic` | edited field reported in 85–100% of pairs; 100 of 100 control edits show no difference |
 
-What the numbers say: source, carve-out and revision differences are detected well; the trigger-basis field produces most false differences, as it did in extraction. RR002 (boundary inclusivity) fires on three quarters of filings, which is a finding about the filings as much as about the linter: most do not say whether the deadline day counts.
+How to read them:
 
-### Real differences between venues
+- **Extraction.** The 10-point gap between dev and test is the overfitting the split was set up to measure. The weakest fields on test are `source_kind` (55%) and `trigger_basis` (59%), which depend on judgement more than on wording.
+- **Dispute recall is not as good as 16/18 looks.** Twelve of the 18 texts are titles or fragments quoted in news coverage (D3). Short texts lack most clauses, so the linter flags almost every category on them; a linter that flagged everything would score 18/18. The informative figure is the 6 cases with a full CFTC filing: 4 of 6. The two misses are an NFL win-total contract (the dispute was an operational error the text cannot show) and a mention contract disputed over word forms that the filing does define. Several vague words in the linter's list were chosen from these same disputes, so vague-predicate recall is partly by construction; without those matches recall is 11 of 12.
+- **False alarms** are what keeps recall honest. RR002 (period boundary not stated) fires on three quarters of filings: true of the filings, too noisy as a warning.
 
-Paraphrased from the CFTC filings (Polymarket US = QCX LLC); pending the author's review.
+### What the corpus shows
 
-1. **A leader's death.** Kalshi's "Will <leader> leave office before <date>?" (KEX filing 56214) settles a departure caused only by death at the last traded price. Polymarket US's "Next World Leader Departure" terms (QCEX filing 63372) do not mention death. *Scenario:* the leader dies in office. Polymarket US plausibly pays Yes on a departure; Kalshi pays the pre-death price. This is the mechanism behind the 2026 Khamenei dispute.
-2. **Which weather record.** Polymarket US snowfall and temperature contracts settle on the NWS Daily Climate Report (QCEX 68175, 68172). Kalshi's 2026 snowfall and rain contracts put The Weather Company first and the NWS second (KEX 67663, 67660). *Scenario:* the two publish different daily totals for the same station; each contract settles on its own figure.
-3. **Which Dow number.** Polymarket US reads the mid of a Chainlink index feed at 3:55 PM ET (QCEX 68240); Kalshi uses the official close from S&P Dow Jones Indices (KEX 64822). *Scenario:* the index moves across the strike in the last five minutes of trading.
-4. **A price at a moment versus a price at any time.** Both venues' crypto contracts use CF Benchmarks indices, but Polymarket US asks about the value at one time (QCEX 63414) while Kalshi asks whether a trimmed one-hour average of the index is above or below the level by a deadline (KEX 52482). *Scenario:* bitcoin trades above the strike at noon and below it at 2:30 PM.
-5. **Which release of a revised series.** Polymarket US Treasury par-yield contracts use the figure as first published (QCEX 64955); Kalshi counts revisions published until expiration (KEX 60928). The same split appears for earthquake magnitudes (QCEX 68421 fixes the magnitude 24 hours after the event; KEX 63761 counts later revisions). *Scenario:* the Treasury revises a published yield across the strike.
+From [docs/report.md](docs/report.md) (linter findings on the downloaded filings, not hand-checked):
+
+- A **death clause**, which settles a Yes at the last traded price when the event follows a person's death, appears in 72% of sampled Kalshi filings certified in 2026 against 3% in 2025.
+- The share of Kalshi filings naming a **single source with no fallback** fell from 85% (2024) to 19% (2026).
+- Kalshi filed **400 amendments in 2026**, against 25–74 a year before; 211 of them are titled "Straightforward amendment". In 7 of 19 sampled redlines the amendment changes a resolution field.
+
+### Five differences between the venues
+
+Paraphrased from the CFTC filings (Polymarket US is QCX LLC). Pending review.
+
+1. **A leader's death.** Kalshi's "Will <leader> leave office before <date>?" (KEX 56214) settles a departure caused only by death at the last traded price. Polymarket US's "Next World Leader Departure" terms (QCEX 63372) do not mention death. *Scenario:* the leader dies in office; Polymarket US plausibly pays Yes, Kalshi pays the pre-death price. This is the mechanism of the 2026 Khamenei dispute.
+2. **Which weather record.** Polymarket US snowfall and temperature contracts settle on the NWS Daily Climate Report (QCEX 68175, 68172); Kalshi's 2026 snowfall and rain contracts put The Weather Company first (KEX 67663, 67660). *Scenario:* the two publish different totals for the same station.
+3. **Which Dow number.** Polymarket US reads a Chainlink feed's mid at 3:55 PM ET (QCEX 68240); Kalshi uses the official close from S&P Dow Jones Indices (KEX 64822). *Scenario:* the index crosses the strike in the last five minutes.
+4. **A moment versus a window.** Both use CF Benchmarks, but Polymarket US asks about the value at one time (QCEX 63414) while Kalshi asks about a trimmed one-hour average by a deadline (KEX 52482). *Scenario:* bitcoin is above the strike at noon and below it at 2:30 PM.
+5. **Which release.** Polymarket US Treasury par-yield and earthquake contracts fix the first published value (QCEX 64955, 68421); Kalshi counts revisions until expiration (KEX 60928, 63761). *Scenario:* the source revises a figure across the strike.
+
+## Design trade-offs
+
+- **Rules, not a model.** A model would do better on judgement fields such as `trigger_basis`. It was left out because the author did not want paid calls, a local model needs a separate download decision, and Kalshi's data terms forbid machine-learning use (D4). Every value instead points at the span of text it came from.
+- **CFTC filings instead of venue websites.** Both venues' terms restrict collection; the CFTC records are public and come with redlines. The cost: polymarket.com, where most disputes happen, is covered only through rule wording already quoted in news coverage (D3), and filings are templates, not the listed contracts with their dates and strikes.
+- **No filing text in the repository.** Only metadata, URLs and SHA-256 hashes are committed; `rrlint corpus fetch` re-downloads the PDFs (D1). Tests use synthetic rules.
+- **A held-out split, and an order of commits that shows it.** The gold-set split was committed before any rule, and test labels after the rules were frozen; no rule changed after the test score was seen. The labels and the rules come from the same drafting process, so a review of the test labels is the remaining check.
+- **"Undetermined" over "equivalent".** Two rules that are both silent on their source or trigger are never reported as the same.
+- Rejected along the way: validating redlines against the previous filing (replaced by the clean filing in the same submission) and reading listings in the default order (it skipped 118 filings). Both are in [DECISIONS.md](DECISIONS.md).
+
+## Limitations
+
+- **Text is not the whole rule.** Settlement also depends on each venue's rulebook (for example Kalshi Rule 7.1), clarifications issued after listing, and, on polymarket.com, UMA votes. The linter sees only the text it is given.
+- **Templates.** Kalshi files templates with placeholders; a listed contract's date, strike and source can narrow them.
+- **Judgement fields are weak.** `source_kind` and `trigger_basis` are below 60% on the test split.
+- **Short texts are over-flagged.** On titles and fragments almost every rule fires.
+- **Sample, not census.** Documents for 426 of the 5,428 indexed filings were downloaded, and 53 sampled filings have no public terms (37 of the 80 Polymarket US products). Three scanned filings have no text layer and are skipped.
+- **Labels by one annotator.** All labels are drafts pending review; there is no inter-annotator agreement figure.
+- **No legal advice.** The tool reports what a text leaves open, not how a dispute should be settled.
+
+## Reproduce
+
+```bash
+uv sync
+uv run rrlint corpus fetch --recorded   # every filing in data/documents.jsonl (about 900 requests)
+uv run rrlint corpus extract
+uv run rrlint eval extraction --split test
+uv run rrlint eval disputes
+uv run rrlint eval false-alarms
+uv run rrlint eval pairs
+uv run rrlint eval synthetic
+uv run rrlint report
+```
+
+Requests are spaced two seconds apart and cached in `cache/`, so a second run sends none. `rrlint corpus index` and `rrlint corpus sample` rebuild the listing index and the sample from scratch; new filings arrive daily, so a fresh index will differ from the committed one. The corpus is described in [docs/corpus.md](docs/corpus.md); scope, labels and decisions in [SPEC.md](SPEC.md), [eval/gold/GUIDELINES.md](eval/gold/GUIDELINES.md) and [DECISIONS.md](DECISIONS.md); dispute cases and their sources in [docs/dispute-cases.md](docs/dispute-cases.md) and `eval/disputes/cases.jsonl`.
 
 ## Development
 
 ```bash
-uv sync
 uv run ruff check . && uv run ruff format --check . && uv run pytest
 ```
 
-Tests run offline on synthetic fixtures written for this project.
+Tests run offline on synthetic rules written for this project.

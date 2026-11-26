@@ -153,16 +153,16 @@ In scope for v1:
 
 ## Acceptance criteria
 
-- [ ] The CFTC client can list, fetch and cache filings for `KEX` and `QCEX`; tests run offline on recorded fixtures.
-- [ ] The corpus index records filing ID, venue, dates, status, document URLs and a SHA-256 per document.
-- [ ] Every extracted field carries its source span; a test fails if a span does not reproduce the value.
-- [ ] Each lint rule has at least one positive and one negative test.
-- [ ] Redline parsing agrees with a direct diff of consecutive versions on at least 90% of a 20-amendment sample, and the disagreements are listed.
-- [ ] Extraction accuracy, dispute recall, false-alarm rate and equivalence scores are each produced by one command and reported on the held-out test parts.
-- [ ] At least 5 real cross-venue differences, each with its splitting scenario, are written up in the README.
-- [ ] No raw filing text beyond short quotations is committed (see D1); a test checks the committed data files.
-- [ ] `uv run pytest` and ruff pass in CI with no network access.
-- [ ] README: one-sentence problem, demo, results with numbers, design trade-offs, Limitations.
+- [x] The CFTC client can list, fetch and cache filings for `KEX` and `QCEX`; tests run offline on recorded fixtures. *Fixtures are synthetic pages in the CFTC layout (D1).*
+- [x] The corpus index records filing ID, venue, dates, status, document URLs and a SHA-256 per document.
+- [x] Every extracted field carries its source span; a test fails if a span does not reproduce the value. *`tests/test_extract.py` checks spans against the evidence text.*
+- [x] Each lint rule has at least one positive and one negative test.
+- [x] Redline parsing agrees with a direct diff of consecutive versions on at least 90% of a 20-amendment sample, and the disagreements are listed. *18 of 19 (the sample held 19 redlines); checked against the clean terms filed with each redline instead of the previous version (DECISIONS.md, M1).*
+- [x] Extraction accuracy, dispute recall, false-alarm rate and equivalence scores are each produced by one command and reported on the held-out test parts. *All labels pending the author's review.*
+- [x] At least 5 real cross-venue differences, each with its splitting scenario, are written up in the README. *Pending review.*
+- [x] No raw filing text beyond short quotations is committed (see D1); a test checks the committed data files.
+- [x] `uv run pytest` and ruff pass in CI with no network access.
+- [x] README: one-sentence problem, demo, results with numbers, design trade-offs, Limitations.
 
 ## Milestones
 
