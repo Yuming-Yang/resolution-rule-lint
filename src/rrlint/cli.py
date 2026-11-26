@@ -3,9 +3,186 @@
 from __future__ import annotations
 
 import argparse
+import json
+import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from rrlint import __version__
+
+
+def _log(message: str) -> None:
+    print(message, file=sys.stderr, flush=True)
+
+
+def cmd_corpus_index(args: argparse.Namespace) -> int:
+    from rrlint import corpus
+    from rrlint.http import Fetcher
+
+    fetcher = Fetcher(Path(args.cache), min_interval=args.interval)
+    for org in args.org:
+        for kind in args.kind:
+            rows = corpus.build_index(fetcher, org, kind, log=_log)
+            path = corpus.index_path(org, kind, Path(args.data))
+            corpus.write_jsonl(path, (r.to_dict() for r in rows))
+            _log(f"wrote {len(rows)} rows to {path}")
+    _log(f"network requests: {fetcher.network_requests}")
+    return 0
+
+
+def cmd_corpus_sample(args: argparse.Namespace) -> int:
+    from rrlint import corpus
+
+    data = Path(args.data)
+    sample = {}
+    for (org, kind), n in corpus.SAMPLE_SIZES.items():
+        rows = corpus.load_index(org, kind, data)
+        sample[f"{org}-{kind}"] = corpus.stratified_sample(rows, n, seed=args.seed)
+    out = data / "sample.json"
+    out.write_text(json.dumps({"seed": args.seed, "filings": sample}, indent=1) + "\n")
+    _log(f"wrote {sum(len(v) for v in sample.values())} filing IDs to {out}")
+    return 0
+
+
+def cmd_corpus_fetch(args: argparse.Namespace) -> int:
+    from rrlint import corpus
+    from rrlint.http import Fetcher
+
+    data = Path(args.data)
+    fetcher = Fetcher(Path(args.cache), min_interval=args.interval)
+    targets: list[tuple[str, str, int]] = []
+    if args.ids:
+        for spec in args.ids:
+            org, kind, filing_id = spec.split(":")
+            targets.append((org, kind, int(filing_id)))
+    else:
+        sample = json.loads((data / "sample.json").read_text())["filings"]
+        for key, ids in sample.items():
+            org, kind = key.split("-")
+            targets.extend((org, kind, i) for i in ids)
+    path = data / "documents.jsonl"
+    for n, (org, kind, filing_id) in enumerate(targets, 1):
+        try:
+            records = corpus.fetch_filing(fetcher, kind, org, filing_id)
+        except OSError as exc:  # network errors: report and continue
+            _log(f"{org} {kind} {filing_id}: failed ({exc})")
+            continue
+        corpus.merge_documents(path, records)
+        if n % 10 == 0 or n == len(targets):
+            _log(f"{n}/{len(targets)} filings; network requests {fetcher.network_requests}")
+    return 0
+
+
+def cmd_corpus_stats(args: argparse.Namespace) -> int:
+    from rrlint.report_corpus import corpus_markdown
+
+    text = corpus_markdown(Path(args.data))
+    if args.out:
+        Path(args.out).write_text(text)
+        _log(f"wrote {args.out}")
+    else:
+        print(text)
+    return 0
+
+
+def cmd_corpus_redlines(args: argparse.Namespace) -> int:
+    """Check each downloaded redline against the clean terms filed with it."""
+    from collections import defaultdict
+
+    from rrlint.corpus import cached_text, read_jsonl
+    from rrlint.http import Fetcher
+    from rrlint.pdf import check_redline, redline
+
+    fetcher = Fetcher(Path(args.cache))
+    docs = defaultdict(dict)
+    for d in read_jsonl(Path(args.data) / "documents.jsonl"):
+        if d["kind"] == "amendments":
+            docs[(d["org"], d["filing_id"])].setdefault(d["role"], d["url"])
+    results = []
+    for (org, filing_id), roles in sorted(docs.items()):
+        if "redline" not in roles or "terms" not in roles:
+            continue
+        clean = cached_text(fetcher, roles["terms"])
+        segments = redline(fetcher.path_for(roles["redline"]))
+        check = check_redline(segments, clean)
+        results.append(
+            {
+                "org": org,
+                "filing_id": filing_id,
+                "agrees": check.agrees,
+                "new_coverage": round(check.new_coverage, 4),
+                "old_coverage": round(check.old_coverage, 4),
+                "deleted_words": check.deleted_words,
+                "inserted_words": check.inserted_words,
+            }
+        )
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(results, indent=1) + "\n")
+    agree = sum(r["agrees"] for r in results)
+    print(f"{agree}/{len(results)} redlines agree with the clean filing; details in {out}")
+    return 0
+
+
+def cmd_corpus_extract(args: argparse.Namespace) -> int:
+    """Extract text from every downloaded terms document and record what was found."""
+    import logging
+
+    from rrlint.corpus import cached_text, read_jsonl, write_jsonl
+    from rrlint.http import Fetcher
+    from rrlint.sections import terms_region, terms_sections
+
+    logging.getLogger("pdfminer").setLevel(logging.ERROR)
+    fetcher = Fetcher(Path(args.cache))
+    rows = []
+    docs = [d for d in read_jsonl(Path(args.data) / "documents.jsonl") if d["role"] == "terms"]
+    for n, d in enumerate(docs, 1):
+        text = cached_text(fetcher, d["url"])
+        has_text = len(text.strip()) >= 200
+        rows.append(
+            {
+                "org": d["org"],
+                "filing_id": d["filing_id"],
+                "url": d["url"],
+                "chars": len(text),
+                "text_layer": has_text,
+                "appendix_a": terms_region(text)[0] > 0,
+                "sections": len(terms_sections(text)) if has_text else 0,
+            }
+        )
+        if n % 50 == 0:
+            _log(f"{n}/{len(docs)}")
+    write_jsonl(Path(args.data) / "document-text.jsonl", rows)
+    no_text = sum(not r["text_layer"] for r in rows)
+    print(f"{len(rows)} terms documents; {no_text} have no text layer")
+    return 0
+
+
+def resolve_document(spec: str, data: Path, cache: Path, role: str = "terms") -> Path:
+    """A PDF path, or ``ORG:FILING_ID`` looked up in data/documents.jsonl."""
+    if Path(spec).exists():
+        return Path(spec)
+    from rrlint.corpus import cached_pdf, read_jsonl
+    from rrlint.http import Fetcher
+
+    org, _, filing_id = spec.partition(":")
+    for d in read_jsonl(data / "documents.jsonl"):
+        if d["org"] == org and str(d["filing_id"]) == filing_id and d["role"] == role:
+            return cached_pdf(Fetcher(cache), d["url"])
+    raise SystemExit(f"no {role} document for {spec} in {data / 'documents.jsonl'}")
+
+
+def cmd_text(args: argparse.Namespace) -> int:
+    from rrlint.pdf import pdf_text
+    from rrlint.sections import terms_sections
+
+    text = pdf_text(resolve_document(args.pdf, Path(args.data), Path(args.cache)))
+    if args.sections:
+        for s in terms_sections(text):
+            print(f"[{s.label}] {s.text}\n")
+    else:
+        print(text)
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -14,7 +191,43 @@ def build_parser() -> argparse.ArgumentParser:
         description="Lint and compare event-contract resolution rules.",
     )
     parser.add_argument("--version", action="version", version=f"rrlint {__version__}")
-    parser.add_subparsers(dest="command")
+    sub = parser.add_subparsers(dest="command")
+
+    corpus = sub.add_parser("corpus", help="build the CFTC filing corpus")
+    corpus_sub = corpus.add_subparsers(dest="corpus_command", required=True)
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--data", default="data", help="committed metadata directory")
+    common.add_argument("--cache", default="cache", help="download cache (git-ignored)")
+    common.add_argument("--interval", type=float, default=2.0, help="seconds between requests")
+
+    p = corpus_sub.add_parser("index", parents=[common], help="index the listing pages")
+    p.add_argument("--org", nargs="+", default=["KEX", "QCEX"])
+    p.add_argument("--kind", nargs="+", default=["products", "amendments"])
+    p.set_defaults(func=cmd_corpus_index)
+
+    p = corpus_sub.add_parser("sample", parents=[common], help="draw the stratified sample")
+    p.add_argument("--seed", type=int, default=0)
+    p.set_defaults(func=cmd_corpus_sample)
+
+    p = corpus_sub.add_parser("fetch", parents=[common], help="download sampled documents")
+    p.add_argument("--ids", nargs="*", help="ORG:KIND:ID instead of the sample")
+    p.set_defaults(func=cmd_corpus_fetch)
+
+    p = corpus_sub.add_parser("stats", parents=[common], help="summarize the corpus")
+    p.add_argument("--out", help="write Markdown here instead of stdout")
+    p.set_defaults(func=cmd_corpus_stats)
+
+    p = corpus_sub.add_parser("redlines", parents=[common], help="validate redline parsing")
+    p.add_argument("--out", default="results/redline-check.json")
+    p.set_defaults(func=cmd_corpus_redlines)
+
+    p = corpus_sub.add_parser("extract", parents=[common], help="extract text of terms PDFs")
+    p.set_defaults(func=cmd_corpus_extract)
+
+    p = sub.add_parser("text", parents=[common], help="print the text of a filing PDF")
+    p.add_argument("pdf", help="a PDF path, or ORG:FILING_ID from data/documents.jsonl")
+    p.add_argument("--sections", action="store_true", help="split into labelled sections")
+    p.set_defaults(func=cmd_text)
     return parser
 
 
@@ -23,4 +236,5 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command is None:
         parser.print_help()
-    return 0
+        return 0
+    return args.func(args)
