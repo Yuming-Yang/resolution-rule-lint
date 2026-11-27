@@ -133,7 +133,8 @@ def corpus_markdown(data: Path) -> str:
         "",
         f"Certified product filings whose titles match a topic pattern in `rrlint.pairs`. "
         f"{len(both)} of {len(topics)} topics have filings on both venues. A topic match is a "
-        "candidate only; pairs are confirmed by hand.",
+        "candidate only; pair labels are made by hand in `eval/pairs/labels.jsonl` and are "
+        "pending review.",
         "",
         _table(["Topic", "Kalshi", "Polymarket US"], [list(t) for t in topics]),
         "",

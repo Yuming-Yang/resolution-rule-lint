@@ -128,7 +128,7 @@ The extractor and linter are hand-written rules, so the main risk is tuning them
 3. **False alarms.** Findings per filing on a random sample of 200 filings with no known dispute, and the precision of 50 sampled findings as judged by the author. A linter that flags everything would score full recall; this metric keeps that visible.
 4. **Equivalence.** About 40 real pairs (Kalshi against Polymarket US contracts on the same underlying, found in M1) labelled equivalent, materially different or worded differently, plus synthetic pairs made by changing one field at a time in a template. Report precision and recall for "materially different" on real and synthetic pairs separately.
 
-**Labels.** Labels are drafted first and the test parts reviewed afterwards. The extractor is rule-based, so no model both labels and is scored, but the person writing the rules must not see the test labels while writing them. Estimated author time: 4–6 hours.
+**Labels.** Labels are drafted first and the test parts reviewed afterwards. Until that review, numbers computed on test labels are marked "pending review". The extractor is rule-based, so no model both labels and is scored, but the person writing the rules must not see the test labels while writing them. Estimated author time: 4–6 hours.
 
 ## Scope
 
@@ -208,6 +208,6 @@ Each proposal below was accepted as written. D2 and D3 are risk judgements about
 | D5 | Public or private | Start private. Unlike project 5, there are no prices and no venue-site collection, so a public release is plausible once D1–D3 are settled; the author decides at the end |
 | D6 | Venues | Kalshi and Polymarket US only in v1 |
 | D7 | Corpus size | Index all listing rows (metadata only). Download documents for a stratified sample of about 400 filings plus every filing used by the cases, pairs and gold set. A full download is optional and run once |
-| D8 | Labelling | Labels are drafted first and the test parts of the gold set, the pair set and the dispute mechanism labels reviewed afterwards (4–6 hours) |
+| D8 | Labelling | Labels are drafted first and the test parts of the gold set, the pair set and the dispute mechanism labels reviewed afterwards (4–6 hours). Until that review, numbers computed on test labels are marked "pending review" |
 | D9 | Names | Repository `resolution-rule-lint`, package and CLI `rrlint` |
 | D10 | Delivery to users | CLI, Python package installable from GitHub, JSON and Markdown output, and a static HTML corpus report. Any outreach post needs the author's approval |

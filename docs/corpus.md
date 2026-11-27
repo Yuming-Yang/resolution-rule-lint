@@ -63,7 +63,7 @@ Terms documents only. Kalshi's terms start at the "Appendix A – Contract Terms
 
 ## Candidate cross-venue topics
 
-Certified product filings whose titles match a topic pattern in `rrlint.pairs`. 27 of 28 topics have filings on both venues. A topic match is a candidate only; pairs are confirmed by hand.
+Certified product filings whose titles match a topic pattern in `rrlint.pairs`. 27 of 28 topics have filings on both venues. A topic match is a candidate only; pair labels are made by hand in `eval/pairs/labels.jsonl` and are pending review.
 
 | Topic | Kalshi | Polymarket US |
 | --- | --- | --- |

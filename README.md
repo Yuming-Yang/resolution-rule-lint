@@ -4,7 +4,7 @@ Prediction-market contracts with the same headline can settle differently becaus
 
 It is built on the contract terms that Kalshi and Polymarket US file with the CFTC, which are public regulatory records. It uses regular expressions only: no language model, no price data, and no scraping of either venue's website.
 
-> **Status.** Every evaluation label in this repository is a draft, **pending review**. Figures marked *pending review* are not yet results.
+> **Status.** Every evaluation label in this repository is a draft that has not yet been reviewed. Figures marked *pending review* are not yet results.
 
 ## Demo
 
@@ -75,7 +75,7 @@ Paraphrased from the CFTC filings (Polymarket US is QCX LLC). Pending review.
 - **Rules, not a model.** A model would do better on judgement fields such as `trigger_basis`. It was left out because the author did not want paid calls, a local model needs a separate download decision, and Kalshi's data terms forbid machine-learning use (D4). Every value instead points at the span of text it came from.
 - **CFTC filings instead of venue websites.** Both venues' terms restrict collection; the CFTC records are public and come with redlines. The cost: polymarket.com, where most disputes happen, is covered only through rule wording already quoted in news coverage (D3), and filings are templates, not the listed contracts with their dates and strikes.
 - **No filing text in the repository.** Only metadata, URLs and SHA-256 hashes are committed; `rrlint corpus fetch` re-downloads the PDFs (D1). Tests use synthetic rules.
-- **A held-out split, and an order of commits that shows it.** The gold-set split was committed before any rule, and test labels after the rules were frozen; no rule changed after the test score was seen. The labels and the rules come from the same drafting process, so a review of the test labels is the remaining check.
+- **A held-out split, and an order of commits that shows it.** The gold-set split was committed before any rule, and test labels after the rules were frozen; no rule changed after the test score was seen. The labels and the rules come from the same drafting process, so the test labels have had no independent check yet; that review is pending.
 - **"Undetermined" over "equivalent".** Two rules that are both silent on their source or trigger are never reported as the same.
 - Rejected along the way: validating redlines against the previous filing (replaced by the clean filing in the same submission) and reading listings in the default order (it skipped 118 filings). Both are in [DECISIONS.md](DECISIONS.md).
 
@@ -86,7 +86,7 @@ Paraphrased from the CFTC filings (Polymarket US is QCX LLC). Pending review.
 - **Judgement fields are weak.** `source_kind` and `trigger_basis` are below 60% on the test split.
 - **Short texts are over-flagged.** On titles and fragments almost every rule fires.
 - **Sample, not census.** Documents for 426 of the 5,428 indexed filings were downloaded, and 53 sampled filings have no public terms (37 of the 80 Polymarket US products). Three scanned filings have no text layer and are skipped.
-- **Labels by one annotator.** All labels are drafts pending review; there is no inter-annotator agreement figure.
+- **Labels are unreviewed drafts from one labelling pass.** There is no second annotator and no agreement figure.
 - **No legal advice.** The tool reports what a text leaves open, not how a dispute should be settled.
 
 ## Reproduce

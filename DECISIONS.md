@@ -18,7 +18,7 @@ The author accepted the SPEC and every proposal in its Decisions table ("全部�
 - **D5, visibility.** Private for now. The author decides on a public release at the end.
 - **D6, venues.** Kalshi (`KEX`) and Polymarket US (`QCEX`) only.
 - **D7, corpus size.** All listing rows are indexed as metadata. Documents are downloaded for a stratified sample of about 400 filings plus the filings used by the cases, pairs and gold set, at no more than one request every two seconds. The full download (about 13,000 requests, about 7 hours) is not run.
-- **D8, labelling.** Labels are drafted first and the test parts reviewed afterwards. Numbers computed on unreviewed test labels are marked "pending review" and are not used for README conclusions.
+- **D8, labelling.** Labels are drafted first and the test parts reviewed afterwards. Until that review, numbers computed on test labels are marked "pending review" and are not used for README conclusions.
 - **D9, names.** Repository `resolution-rule-lint`; package and CLI `rrlint`.
 - **D10, delivery.** CLI, a Python package installable from GitHub, JSON and Markdown output, and a static HTML corpus report. Any outreach post needs the author's approval.
 
