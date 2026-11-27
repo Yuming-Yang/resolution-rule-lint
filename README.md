@@ -4,7 +4,7 @@ Prediction-market contracts with the same headline can settle differently becaus
 
 It is built on the contract terms that Kalshi and Polymarket US file with the CFTC, which are public regulatory records. It uses regular expressions only: no language model, no price data, and no scraping of either venue's website.
 
-> **Status.** Every evaluation label in this repository is a draft, **pending review**. Figures marked *pending review* are not yet results.
+> **Status.** Every evaluation label in this repository is a draft that has not yet been reviewed. Figures marked *pending review* are not yet results.
 
 ## Demo
 
@@ -39,12 +39,12 @@ Every number comes from one command; outputs are in `results/`. All labels are p
 
 | Evaluation | Command | Result |
 | --- | --- | --- |
-| Field extraction, 31 dev filings | `rrlint eval extraction --split dev` | 97.4% over 15 fields (rules tuned here) |
+| Field extraction, 31 dev filings | `rrlint eval extraction --split dev` | 97.4% over 15 fields (rules tuned here), *pending review* |
 | Field extraction, 29 held-out test filings | `rrlint eval extraction --split test` | 87.6%, *pending review* |
-| Dispute recall, 18 cases with rule text | `rrlint eval disputes` | 16 of 18 flagged in the dispute's category; 4 of 6 on full filings, see below |
-| False alarms, 200 filings with no known dispute | `rrlint eval false-alarms` | 2.1 warnings per filing; 38 of 48 judged findings are real gaps (79%) |
-| Real Kalshi / Polymarket US pairs (24) | `rrlint eval pairs` | per-field difference detection: precision 0.71, recall 0.88 |
-| One-field edits to 60 filings | `rrlint eval synthetic` | edited field reported in 85–100% of pairs; 100 of 100 control edits show no difference |
+| Dispute recall, 18 cases with rule text | `rrlint eval disputes` | 16 of 18 flagged in the dispute's category; 4 of 6 on full filings, see below; *pending review* |
+| False alarms, 200 filings with no known dispute | `rrlint eval false-alarms` | 2.1 warnings per filing; 38 of 48 judged findings are real gaps (79%), *pending review* |
+| Real Kalshi / Polymarket US pairs (24) | `rrlint eval pairs` | per-field difference detection: precision 0.71, recall 0.88, *pending review* |
+| One-field edits to 60 filings | `rrlint eval synthetic` | edited field reported in 85–100% of pairs; 100 of 100 control edits show no difference; *pending review* |
 
 How to read them:
 
@@ -75,7 +75,7 @@ Paraphrased from the CFTC filings (Polymarket US is QCX LLC). Pending review.
 - **Rules, not a model.** A model would do better on judgement fields such as `trigger_basis`. It was left out because the author did not want paid calls, a local model needs a separate download decision, and Kalshi's data terms forbid machine-learning use (D4). Every value instead points at the span of text it came from.
 - **CFTC filings instead of venue websites.** Both venues' terms restrict collection; the CFTC records are public and come with redlines. The cost: polymarket.com, where most disputes happen, is covered only through rule wording already quoted in news coverage (D3), and filings are templates, not the listed contracts with their dates and strikes.
 - **No filing text in the repository.** Only metadata, URLs and SHA-256 hashes are committed; `rrlint corpus fetch` re-downloads the PDFs (D1). Tests use synthetic rules.
-- **A held-out split, and an order of commits that shows it.** The gold-set split was committed before any rule, and test labels after the rules were frozen; no rule changed after the test score was seen. The labels and the rules come from the same drafting process, so a review of the test labels is the remaining check.
+- **A held-out split, and an order of commits that shows it.** The gold-set split was committed before any rule, and test labels after the rules were frozen; no rule changed after the test score was seen. The labels and the rules come from the same drafting process, so the test labels have had no independent check yet; that review is pending.
 - **"Undetermined" over "equivalent".** Two rules that are both silent on their source or trigger are never reported as the same.
 - Rejected along the way: validating redlines against the previous filing (replaced by the clean filing in the same submission) and reading listings in the default order (it skipped 118 filings). Both are in [DECISIONS.md](DECISIONS.md).
 
@@ -86,7 +86,7 @@ Paraphrased from the CFTC filings (Polymarket US is QCX LLC). Pending review.
 - **Judgement fields are weak.** `source_kind` and `trigger_basis` are below 60% on the test split.
 - **Short texts are over-flagged.** On titles and fragments almost every rule fires.
 - **Sample, not census.** Documents for 426 of the 5,428 indexed filings were downloaded, and 53 sampled filings have no public terms (37 of the 80 Polymarket US products). Three scanned filings have no text layer and are skipped.
-- **Labels by one annotator.** All labels are drafts pending review; there is no inter-annotator agreement figure.
+- **Labels are unreviewed drafts from one labelling pass.** There is no second annotator and no agreement figure.
 - **No legal advice.** The tool reports what a text leaves open, not how a dispute should be settled.
 
 ## Reproduce

@@ -22,4 +22,4 @@ One JSON object per filing in `labels.jsonl`, keyed by `org` and `filing_id`. La
 | `discretion` | `stated`, `not_stated` | `stated` if the exchange may review, override, adjust or decide the outcome at its discretion (Market Outcome Review, "sole discretion", "may adjust the Expiration Date") |
 | `vague_terms` | list of words | Predicates in the question or payout criterion whose meaning decides the outcome and that the terms do not define (for example "perform", "suit", "invasion", "announce a deal"). Placeholders and defined terms are not vague. `[]` if none |
 
-Labels are drafts, to be reviewed for the `test` split (DECISIONS.md, D8). Until reviewed, every number computed from test labels is marked "pending review".
+Labels are drafts. The test split is pending review (DECISIONS.md, D8); until then every number computed from test labels is marked "pending review".
