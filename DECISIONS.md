@@ -4,7 +4,7 @@ Each entry gives the decision, the date, why, and what was rejected. Newest last
 
 ## 2026-11-26: SPEC accepted; D1–D10 as proposed
 
-The author accepted the SPEC and every proposal in its Decisions table ("全部按默认").
+The author accepted the SPEC and every proposal in its Decisions table as written (decisions D1–D10 confirmed 2026-11-26).
 
 - **D1, filing text in the repository.** Filing IDs, URLs, SHA-256 hashes, extracted field values and quotations of at most one sentence (about 25 words) per field, with a link. No PDFs or full texts; the client downloads them into a git-ignored cache. Test fixtures are synthetic texts written for this project in the same layout as the filings.
   - *Why:* the CFTC web policy says company-submitted documents may be copyrighted and that reproduction beyond fair use needs the owner's permission. Analysis plus short quotation stays inside that line; republishing the corpus would not.

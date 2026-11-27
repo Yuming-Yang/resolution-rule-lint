@@ -1,6 +1,6 @@
 # SPEC: Resolution Rule Lint
 
-Status: accepted, 2026-11-26. The author accepted the SPEC and the proposal for every decision D1–D10 ("全部按默认"); see the Decisions section and DECISIONS.md. Facts below were checked on 2026-11-26 unless marked otherwise.
+Status: accepted, 2026-11-26. The author accepted the SPEC and the proposal for every decision as written (decisions D1–D10 confirmed 2026-11-26); see the Decisions section and DECISIONS.md. Facts below were checked on 2026-11-26 unless marked otherwise.
 
 ## Problem
 
@@ -203,9 +203,9 @@ Each proposal below was accepted as written. D2 and D3 are risk judgements about
 | --- | --- | --- |
 | D1 | What filing text may be committed | Commit filing IDs, URLs, SHA-256 hashes, extracted field values and quotations of at most one sentence (about 25 words) per field, with a link. Do not commit PDFs or full texts; the client downloads them into a git-ignored cache. Test fixtures are synthetic texts we write in the same layout |
 | D2 | Kalshi Data Terms and CFTC copies | Treat CFTC copies as public regulatory records, never touch kalshi.com, and apply D1's quotation limit. The author decides whether this is acceptable, especially if the repository becomes public |
-| D3 | polymarket.com rule text for dispute cases | Use only the rule wording quoted in the cited news coverage, kept as a short attributed quotation. Cases without a public quotation are listed but excluded from the recall denominator. Alternative: the author copies rule texts into a git-ignored local file for personal research, as accepted for project 5, which makes the recall figure non-reproducible for others |
+| D3 | polymarket.com rule text for dispute cases | Use only the rule wording quoted in the cited news coverage, kept as a short attributed quotation. Cases without a public quotation are listed but excluded from the recall denominator. Alternative: the author copies rule texts into a git-ignored local file for personal research, which makes the recall figure non-reproducible for others |
 | D4 | Optional local model | Leave it out of v1. It would need a model download (author approval) and runs into Kalshi's machine-learning clause. Keep an extractor interface so one can be added later |
-| D5 | Public or private | Start private. Unlike project 5, there are no prices and no venue-site collection, so a public release is plausible once D1–D3 are settled; the author decides at the end |
+| D5 | Public or private | Start private. Unlike projects that store venue prices, this one has no prices and no venue-site collection, so a public release is plausible once D1–D3 are settled; the author decides at the end |
 | D6 | Venues | Kalshi and Polymarket US only in v1 |
 | D7 | Corpus size | Index all listing rows (metadata only). Download documents for a stratified sample of about 400 filings plus every filing used by the cases, pairs and gold set. A full download is optional and run once |
 | D8 | Labelling | Labels are drafted first and the test parts of the gold set, the pair set and the dispute mechanism labels reviewed afterwards (4–6 hours). Until that review, numbers computed on test labels are marked "pending review" |
