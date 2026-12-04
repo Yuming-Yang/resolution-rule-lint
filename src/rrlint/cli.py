@@ -408,6 +408,70 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_review_sheet(args: argparse.Namespace) -> int:
+    import logging
+
+    from rrlint.corpus import cached_text, read_jsonl
+    from rrlint.http import Fetcher
+    from rrlint.review import SECTIONS, build_items, label_hashes, payload, render_html
+
+    logging.getLogger("pdfminer").setLevel(logging.ERROR)
+    root = Path(args.root)
+    fetcher = Fetcher(Path(args.cache), min_interval=args.interval)
+    docs = {
+        f"{d['org']}:{d['filing_id']}": {
+            "file": d["url"].rsplit("/", 1)[-1],
+            "url": d["url"],
+            "sha256": d["sha256"],
+            "text": None,
+        }
+        for d in read_jsonl(Path(args.data) / "documents.jsonl")
+        if d["role"] == "terms"
+    }
+    missing: list[str] = []
+
+    def text_for(ref: str) -> str | None:
+        doc = docs.get(ref)
+        if doc is None:
+            missing.append(ref)
+            return None
+        if doc["text"] is None:
+            if args.offline and not fetcher.is_cached(doc["url"]):
+                missing.append(ref)
+                return None
+            doc["text"] = cached_text(fetcher, doc["url"])
+        return doc["text"]
+
+    hide = set(SECTIONS) & set(args.hide_engine)
+    items = build_items(root, text_for)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render_html(payload(items, docs, label_hashes(root), hide)))
+    fields = sum(len(it["fields"]) for it in items)
+    print(f"wrote {out}: {len(items)} items, {fields} fields to review")
+    if missing:
+        print(f"no text for {len(set(missing))} filings: {', '.join(sorted(set(missing)))}")
+    return 0
+
+
+def cmd_review_compare(args: argparse.Namespace) -> int:
+    from rrlint.review import build_items, compare, label_hashes, read_export, report_markdown
+
+    root = Path(args.root)
+    report = compare(read_export(Path(args.export)), build_items(root), label_hashes(root))
+    md = report_markdown(report)
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(md)
+        print(f"wrote {out}")
+    else:
+        print(md, end="")
+    if args.json:
+        Path(args.json).write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rrlint",
@@ -506,6 +570,28 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("pdf", help="a PDF path, or ORG:FILING_ID from data/documents.jsonl")
     p.add_argument("--sections", action="store_true", help="split into labelled sections")
     p.set_defaults(func=cmd_text)
+
+    review = sub.add_parser("review", help="worksheet for reviewing the draft labels")
+    review_sub = review.add_subparsers(dest="review_command", required=True)
+    p = review_sub.add_parser("sheet", parents=[common], help="write the HTML review worksheet")
+    p.add_argument("--root", default=".", help="repository root holding eval/ and README.md")
+    p.add_argument("--out", default="cache/review/worksheet.html")
+    p.add_argument("--offline", action="store_true", help="use cached filings only")
+    p.add_argument(
+        "--hide-engine",
+        nargs="*",
+        default=["gold"],
+        metavar="SECTION",
+        help="sections whose extractor output stays hidden until a conclusion is recorded "
+        "(gold, disputes, pairs, false_alarms, readme; default: gold; none: give no value)",
+    )
+    p.set_defaults(func=cmd_review_sheet)
+    p = review_sub.add_parser("compare", help="compare an exported review with the draft labels")
+    p.add_argument("export", help="JSON or CSV exported from the worksheet")
+    p.add_argument("--root", default=".")
+    p.add_argument("--out", help="write the Markdown report here instead of stdout")
+    p.add_argument("--json", help="also write the report as JSON here")
+    p.set_defaults(func=cmd_review_compare)
     return parser
 
 

@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>rrlint label review worksheet</title>
+<style>
+:root { --line: #d0d7de; --muted: #57606a; --bg: #f6f8fa; --accent: #0969da; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2328; }
+header { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid var(--line);
+  padding: 8px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+header h1 { font-size: 15px; margin: 0 8px 0 0; }
+header .grow { flex: 1; }
+button, select, input, textarea { font: inherit; }
+button { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+#layout { display: grid; grid-template-columns: 300px 1fr; min-height: calc(100vh - 52px); }
+nav { border-right: 1px solid var(--line); overflow-y: auto; max-height: calc(100vh - 52px); position: sticky; top: 52px; }
+nav h2 { font-size: 13px; margin: 0; padding: 8px 10px; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav a { display: block; padding: 3px 10px 3px 22px; color: inherit; text-decoration: none; font-size: 12px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; }
+nav a.current { background: #ddf4ff; }
+nav a::before { content: ""; position: absolute; left: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%;
+  border: 1px solid var(--muted); }
+nav a.partial::before { background: linear-gradient(90deg, var(--muted) 50%, transparent 50%); }
+nav a.done::before { background: #1a7f37; border-color: #1a7f37; }
+nav a.flag::before { background: #bf8700; border-color: #bf8700; }
+main { padding: 14px 20px 80px; max-width: 1200px; }
+.muted { color: var(--muted); }
+.box { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 10px 0; }
+.question { background: #fff8c5; border-color: #d4a72c; }
+.engine { background: #f6f8fa; }
+.field { border: 1px solid var(--line); border-radius: 6px; margin: 12px 0; }
+.field > .head { padding: 6px 12px; background: var(--bg); border-bottom: 1px solid var(--line); display: flex; gap: 12px;
+  align-items: baseline; flex-wrap: wrap; }
+.field > .body { padding: 8px 12px; display: grid; grid-template-columns: 1fr 340px; gap: 14px; }
+.name { font-family: ui-monospace, monospace; font-weight: 600; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12.5px; }
+.draft { font-family: ui-monospace, monospace; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+.excerpt { border-left: 3px solid var(--line); padding: 2px 8px; margin: 6px 0; font-size: 13px; }
+.excerpt .loc { font-size: 11.5px; color: var(--muted); }
+mark { background: #fff1a8; }
+.conclusion label { margin-right: 10px; white-space: nowrap; }
+.conclusion textarea, .conclusion input[type=text], .conclusion select { width: 100%; margin-top: 4px; }
+.status-confirmed { border-color: #1a7f37; }
+.status-corrected { border-color: #cf222e; }
+.status-unclear { border-color: #bf8700; }
+table { border-collapse: collapse; font-size: 12.5px; }
+td, th { border: 1px solid var(--line); padding: 2px 6px; vertical-align: top; text-align: left; }
+#viewer { position: fixed; inset: 6% 8%; background: #fff; border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.25); display: none; flex-direction: column; z-index: 5; }
+#viewer.open { display: flex; }
+#viewer .bar { padding: 8px 12px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: center; }
+#viewer pre { margin: 0; padding: 12px; overflow: auto; white-space: pre-wrap; flex: 1; font-size: 12.5px; }
+.page-break { display: block; color: var(--muted); border-top: 1px dashed var(--line); margin: 8px 0; padding-top: 2px; }
+.small { font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Label review worksheet</h1>
+  <label>Reviewer <input id="reviewer" type="text" size="14"></label>
+  <span id="progress" class="muted"></span>
+  <span class="grow"></span>
+  <select id="filter">
+    <option value="all">All items</option>
+    <option value="open">Not finished</option>
+    <option value="flag">With corrections or unclear</option>
+  </select>
+  <input id="search" type="search" placeholder="Find ID or title" size="16">
+  <button id="prev" title="Previous item (k)">&larr;</button>
+  <button id="next" title="Next item (j)">&rarr;</button>
+  <button id="export-json">Export JSON</button>
+  <button id="export-csv">Export CSV</button>
+  <label><button id="import-btn" type="button">Import JSON</button>
+    <input id="import" type="file" accept=".json,application/json" hidden></label>
+</header>
+<div id="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="viewer">
+  <div class="bar"><strong id="viewer-title"></strong><span class="grow"></span>
+    <button id="viewer-close">Close (Esc)</button></div>
+  <pre id="viewer-text"></pre>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const KEY = "rrlint-review:" + DATA.meta.key;
+const HIDE = new Set(DATA.meta.hide_engine);
+const ITEMS = DATA.items;
+const BY_ID = Object.fromEntries(ITEMS.map((it) => [it.id, it]));
+let state = load();
+let current = state.current && BY_ID[state.current] ? state.current : ITEMS[0].id;
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || blank(); } catch (e) { return blank(); }
+}
+function blank() { return { reviewer: "", conclusions: {}, item_notes: {}, revealed: {} }; }
+function save() { state.current = current; localStorage.setItem(KEY, JSON.stringify(state)); }
+function ck(item, field) { return item + "|" + field; }
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k !== null && k !== undefined) e.append(k);
+  return e;
+}
+function put(parent, ...kids) {
+  for (const k of kids.flat()) if (k !== null && k !== undefined) parent.append(k);
+}
+function fmt(v) {
+  if (v === null || v === undefined) return "\u2014";
+  if (Array.isArray(v)) return "[" + v.join(", ") + "]";
+  return String(v);
+}
+function now() { return new Date().toISOString(); }
+
+function conclusion(item, field) { return state.conclusions[ck(item, field)] || {}; }
+function itemStatus(it) {
+  const s = it.fields.map((f) => conclusion(it.id, f.name).status || "");
+  const done = s.filter((x) => x).length;
+  if (s.some((x) => x === "corrected" || x === "unclear")) return done === s.length ? "flag" : "partial";
+  if (done === 0) return "";
+  return done === s.length ? "done" : "partial";
+}
+function engineHidden(it, field) {
+  if (!HIDE.has(it.section)) return false;
+  if (field) return !conclusion(it.id, field).status && !state.revealed[ck(it.id, field)];
+  return !it.fields.every((f) => conclusion(it.id, f.name).status) && !state.revealed[ck(it.id, "*")];
+}
+function reveal(it, field) {
+  state.revealed[ck(it.id, field || "*")] = true;
+  save(); render();
+}
+
+function excerptNode(ex) {
+  const t = ex.text, [a, b] = ex.mark;
+  const doc = DATA.docs[ex.doc] || {};
+  return el("div", { class: "excerpt" },
+    el("div", { class: "loc" }, `${ex.doc} \u00b7 ${doc.file || ""} \u00b7 page ${ex.page}`,
+      ex.section ? ` \u00b7 section \u201c${ex.section}\u201d` : "", " \u00b7 ",
+      el("a", { href: "#", onclick: (e) => { e.preventDefault(); openViewer(ex.doc, ex.start, ex.end); } },
+        "open in full text")),
+    el("div", {}, t.slice(0, a), el("mark", {}, t.slice(a, b)), t.slice(b)));
+}
+
+function openViewer(ref, start, end) {
+  const doc = DATA.docs[ref];
+  const pre = document.getElementById("viewer-text");
+  pre.textContent = "";
+  document.getElementById("viewer-title").textContent =
+    `${ref} \u00b7 ${doc ? doc.file : ""}` + (doc && doc.sha256 ? ` \u00b7 sha256 ${doc.sha256.slice(0, 12)}\u2026` : "");
+  if (!doc || !doc.text) {
+    pre.textContent = "The text of this filing was not in the local cache when the worksheet was built.";
+  } else {
+    const text = doc.text;
+    const marks = start === undefined ? [] : [[start, end]];
+    let page = 1, pos = 0, target = null;
+    pre.append(el("span", { class: "page-break" }, "page 1"));
+    const cuts = new Set([0, text.length]);
+    for (let i = 0; i < text.length; i++) if (text[i] === "\f") cuts.add(i);
+    for (const [s, e] of marks) { cuts.add(s); cuts.add(e); }
+    const order = [...cuts].sort((x, y) => x - y);
+    for (let i = 0; i < order.length - 1; i++) {
+      let a = order[i], b = order[i + 1];
+      if (text[a] === "\f") { page += 1; pre.append(el("span", { class: "page-break" }, "page " + page)); a += 1; }
+      const chunk = text.slice(a, b);
+      if (marks.some(([s, e]) => a >= s && b <= e && b > a)) { target = el("mark", {}, chunk); pre.append(target); }
+      else pre.append(chunk);
+      pos = b;
+    }
+    if (target) setTimeout(() => target.scrollIntoView({ block: "center" }), 0);
+    else pre.scrollTop = 0;
+  }
+  document.getElementById("viewer").classList.add("open");
+}
+
+function valueInput(it, f, c, onChange) {
+  const v = c.value;
+  if (f.kind === "enum" || f.kind === "bool") {
+    const opts = f.kind === "bool" ? ["true", "false"] : f.options;
+    const sel = el("select", { onchange: (e) => onChange(parseValue(f, e.target.value)) },
+      el("option", { value: "" }, "(choose)"),
+      opts.map((o) => el("option", { value: o }, o)));
+    sel.value = v === undefined || v === null ? "" : String(v);
+    return sel;
+  }
+  if (f.kind === "list") {
+    const inp = el("input", { type: "text", placeholder: "comma-separated" + (f.options.length ? ": " + f.options.join(", ") : "") });
+    inp.value = Array.isArray(v) ? v.join(", ") : (v || "");
+    inp.addEventListener("change", (e) => onChange(parseValue(f, e.target.value)));
+    return inp;
+  }
+  const ta = el("textarea", { rows: 3 });
+  ta.value = v || "";
+  ta.addEventListener("change", (e) => onChange(e.target.value));
+  return ta;
+}
+function parseValue(f, raw) {
+  if (f.kind === "bool") return raw === "" ? null : raw === "true";
+  if (f.kind === "list") {
+    const parts = raw.split(",").map((s) => s.trim()).filter((s) => s);
+    return parts.length === 1 && parts[0] === "not_stated" ? "not_stated" : parts;
+  }
+  return raw;
+}
+
+function setConclusion(it, f, patch) {
+  const key = ck(it.id, f.name);
+  const c = Object.assign({}, state.conclusions[key] || {}, patch, { updated: now() });
+  if ("status" in patch && HIDE.has(it.section) && c.engine_seen_first === undefined) {
+    c.engine_seen_first = !!(state.revealed[key] || state.revealed[ck(it.id, "*")]);
+  }
+  state.conclusions[key] = c;
+  save();
+}
+
+function conclusionNode(it, f) {
+  const c = conclusion(it.id, f.name);
+  const name = "st-" + it.id + "-" + f.name;
+  const radios = [["confirmed", "Confirm draft"], ["corrected", "Correct"], ["unclear", "Unclear"]].map(([v, label]) =>
+    el("label", {}, el("input", Object.assign({ type: "radio", name, value: v,
+      onchange: () => { setConclusion(it, f, { status: v }); render(); } }, c.status === v ? { checked: "" } : {})), " " + label));
+  const clear = el("button", { type: "button", class: "small", onclick: () => {
+    delete state.conclusions[ck(it.id, f.name)]; save(); render(); } }, "clear");
+  const parts = [el("div", {}, radios, clear)];
+  if (c.status === "corrected") {
+    parts.push(el("div", { class: "small muted" }, "Reviewed value"),
+      valueInput(it, f, c, (v) => { setConclusion(it, f, { value: v }); renderNav(); }));
+  }
+  const note = el("textarea", { rows: 2, placeholder: "Note (evidence, page, reason)" });
+  note.value = c.note || "";
+  note.addEventListener("change", (e) => setConclusion(it, f, { note: e.target.value }));
+  parts.push(note);
+  return el("div", { class: "conclusion" }, parts);
+}
+
+function fieldEngineNode(it, f) {
+  if (f.engine === undefined || f.engine === null) return null;
+  if (engineHidden(it, f.name)) {
+    return el("div", { class: "small muted" }, "Extractor value hidden until you record a conclusion. ",
+      el("button", { type: "button", class: "small", onclick: () => reveal(it, f.name) }, "Show now (noted in export)"));
+  }
+  return el("div", { class: "box engine small" },
+    el("div", {}, "Extractor: ", el("span", { class: "draft" }, fmt(f.engine.value)),
+      f.engine.pattern ? el("span", { class: "muted" }, " pattern ", el("code", {}, f.engine.pattern)) : null),
+    f.engine.where ? excerptNode(f.engine.where) : null);
+}
+
+function fieldNode(it, f) {
+  const c = conclusion(it.id, f.name);
+  const left = [];
+  if (f.guideline) left.push(el("details", { class: "small" }, el("summary", {}, "Guideline"), f.guideline));
+  left.push(fieldEngineNode(it, f));
+  const ex = f.excerpts || [];
+  if (ex.length) {
+    left.push(el("div", { class: "small muted" }, "Keyword matches in the filing (to find the clause; not a judgement):"));
+    ex.forEach((x) => left.push(excerptNode(x)));
+  } else if (it.documents.length) {
+    left.push(el("div", { class: "small muted" }, "No keyword match; use the full text below."));
+  }
+  return el("div", { class: "field " + (c.status ? "status-" + c.status : "") },
+    el("div", { class: "head" }, el("span", { class: "name" }, f.name),
+      el("span", {}, "Draft: ", el("span", { class: "draft" }, fmt(f.draft)))),
+    el("div", { class: "body" }, el("div", {}, left), conclusionNode(it, f)));
+}
+
+function findingsTable(findings) {
+  if (!findings || !findings.length) return el("div", { class: "muted" }, "No findings.");
+  return el("table", {}, el("tr", {}, el("th", {}, "Rule"), el("th", {}, "Severity"), el("th", {}, "Category"),
+    el("th", {}, "Message"), el("th", {}, "Where")),
+    findings.map((f) => el("tr", {}, el("td", { class: "mono" }, f.rule), el("td", {}, f.severity),
+      el("td", {}, f.category), el("td", {}, f.message),
+      el("td", {}, f.where ? excerptNode(f.where) : "\u2014"))));
+}
+
+function itemEngineNode(it) {
+  const e = it.engine;
+  if (!e) return it.section === "gold" ? null : el("div", { class: "box engine muted" }, "No extractor or linter output: no rule text for this item.");
+  if (engineHidden(it)) {
+    return el("div", { class: "box engine muted" }, "Extractor and linter output hidden until every field has a conclusion. ",
+      el("button", { type: "button", class: "small", onclick: () => reveal(it) }, "Show now (noted in export)"));
+  }
+  const box = el("div", { class: "box engine" }, el("strong", {}, "Extractor and linter"));
+  if (it.section === "disputes") {
+    box.append(el("div", {}, "Categories with a warning or error: ", el("span", { class: "draft" }, fmt(e.fired_categories))),
+      findingsTable(e.findings));
+  } else if (it.section === "pairs") {
+    const [a, b] = it.documents;
+    box.append(el("div", {}, "diff verdict: ", el("span", { class: "draft" }, e.verdict),
+      " \u00b7 fields reported different: ", el("span", { class: "draft" }, fmt(e.differences)),
+      e.undetermined.length ? [" \u00b7 undetermined: ", el("span", { class: "draft" }, fmt(e.undetermined))] : null));
+    const names = Object.keys(e.fields[a]);
+    box.append(el("table", {}, el("tr", {}, el("th", {}, "Field"), el("th", {}, a), el("th", {}, b)),
+      names.map((n) => el("tr", {}, el("td", { class: "mono" }, n),
+        [a, b].map((r) => { const x = e.fields[r][n];
+          return el("td", {}, el("div", { class: "mono" }, fmt(x.value)),
+            x.where ? el("div", { class: "loc small muted" }, `page ${x.where.page}` + (x.where.section ? ` \u00b7 ${x.where.section}` : ""), " ",
+              el("a", { href: "#", onclick: (ev) => { ev.preventDefault(); openViewer(r, x.where.start, x.where.end); } }, "show")) : null); })))));
+  } else if (it.section === "false_alarms") {
+    box.append(el("div", { class: "small muted" }, "Current linter run on this filing, same rule:"), findingsTable(e.findings));
+    const names = Object.keys(e.fields || {});
+    if (names.length) box.append(el("table", {}, names.map((n) => el("tr", {}, el("td", { class: "mono" }, n),
+      el("td", { class: "mono" }, fmt(e.fields[n].value)), el("td", { class: "mono" }, e.fields[n].pattern),
+      el("td", {}, e.fields[n].where ? excerptNode(e.fields[n].where) : "\u2014")))));
+  } else if (it.section === "readme") {
+    e.diffs.forEach((d) => box.append(el("div", {}, `${d.pair}: `, el("span", { class: "draft" }, d.verdict)),
+      el("table", {}, d.differences.map((x) => el("tr", {}, el("td", { class: "mono" }, x.field),
+        el("td", {}, x.a), el("td", {}, x.b))))));
+  }
+  return box;
+}
+
+function docsNode(it) {
+  if (!it.documents.length) return null;
+  return el("div", { class: "box small" }, el("strong", {}, "CFTC documents: "),
+    it.documents.map((r) => { const d = DATA.docs[r] || {};
+      return el("span", {}, " ", el("a", { href: "#", onclick: (e) => { e.preventDefault(); openViewer(r); } }, `${r} full text`),
+        ` (${d.file || "?"}, ${d.pages ? d.pages + " pages" : "not cached"}${d.url ? ", " : ""}`,
+        d.url ? el("a", { href: d.url, target: "_blank", rel: "noopener" }, "PDF") : null, ")"); }));
+}
+
+function contextNode(it) {
+  const rows = Object.entries(it.context || {}).filter(([, v]) => v !== null && v !== "" && !(Array.isArray(v) && !v.length));
+  if (!rows.length) return null;
+  return el("div", { class: "box small" }, el("table", {}, rows.map(([k, v]) => el("tr", {}, el("th", {}, k),
+    el("td", {}, typeof v === "string" && /^https?:/.test(v) ? el("a", { href: v, target: "_blank", rel: "noopener" }, v) : fmt(v))))));
+}
+
+function renderMain() {
+  const it = BY_ID[current];
+  const main = document.getElementById("main");
+  main.textContent = "";
+  const note = el("textarea", { rows: 2, style: "width:100%", placeholder: "Note on the whole item" });
+  note.value = state.item_notes[it.id] || "";
+  note.addEventListener("change", (e) => { state.item_notes[it.id] = e.target.value; save(); });
+  put(main,
+    el("div", { class: "muted small" }, DATA.sections.find((s) => s.id === it.section).title),
+    el("h2", { style: "margin:4px 0" }, el("span", { class: "mono" }, it.id), " ", el("span", { class: "muted", style: "font-weight:normal" }, it.title)),
+    el("div", { class: "box question" }, el("strong", {}, "REVIEW.md: "), DATA.sections.find((s) => s.id === it.section).question),
+    docsNode(it), contextNode(it), itemEngineNode(it),
+    it.fields.map((f) => fieldNode(it, f)),
+    el("div", { class: "small muted" }, "Item note"), note);
+  window.scrollTo(0, 0);
+}
+
+function visible() {
+  const f = document.getElementById("filter").value;
+  const q = document.getElementById("search").value.toLowerCase();
+  return ITEMS.filter((it) => {
+    const s = itemStatus(it);
+    if (f === "open" && (s === "done" || s === "flag")) return false;
+    if (f === "flag" && !it.fields.some((x) => ["corrected", "unclear"].includes(conclusion(it.id, x.name).status))) return false;
+    return !q || (it.id + " " + it.title).toLowerCase().includes(q);
+  });
+}
+
+function renderNav() {
+  const nav = document.getElementById("nav");
+  nav.textContent = "";
+  const vis = visible();
+  for (const s of DATA.sections) {
+    const items = vis.filter((it) => it.section === s.id);
+    const all = ITEMS.filter((it) => it.section === s.id);
+    const done = all.filter((it) => ["done", "flag"].includes(itemStatus(it))).length;
+    nav.append(el("h2", {}, `${s.title} (${done}/${all.length})`));
+    items.forEach((it) => nav.append(el("a", { href: "#" + it.id, class: [itemStatus(it), it.id === current ? "current" : ""].join(" "),
+      title: it.id + " " + it.title, onclick: (e) => { e.preventDefault(); go(it.id); } }, `${it.id} ${it.title}`)));
+  }
+  const fields = ITEMS.reduce((n, it) => n + it.fields.length, 0);
+  const filled = ITEMS.reduce((n, it) => n + it.fields.filter((f) => conclusion(it.id, f.name).status).length, 0);
+  document.getElementById("progress").textContent = `${filled} of ${fields} fields reviewed`;
+}
+
+function render() { renderNav(); renderMain(); }
+function go(id) { current = id; save(); render(); }
+function step(d) {
+  const vis = visible();
+  const i = vis.findIndex((it) => it.id === current);
+  const next = vis[Math.min(Math.max(i + d, 0), vis.length - 1)];
+  if (next) go(next.id);
+}
+
+function rows() {
+  const out = [];
+  for (const it of ITEMS) {
+    for (const f of it.fields) {
+      const c = conclusion(it.id, f.name);
+      out.push({ item: it.id, section: it.section, field: f.name, draft: f.draft, status: c.status || "",
+        value: c.status === "corrected" ? (c.value === undefined ? null : c.value) : null, note: c.note || "",
+        engine_seen_first: c.engine_seen_first === undefined ? null : c.engine_seen_first, updated: c.updated || "" });
+    }
+  }
+  return out;
+}
+function exportPayload() {
+  return { format: "rrlint-review/1", worksheet: DATA.meta, reviewer: state.reviewer, exported: now(),
+    conclusions: rows(),
+    item_notes: Object.entries(state.item_notes).filter(([, v]) => v).map(([item, note]) => ({ item, note })) };
+}
+function download(name, text, type) {
+  const a = el("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  document.body.append(a); a.click(); a.remove();
+}
+function stamp() { return new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-"); }
+function csvCell(v) {
+  const s = v === null || v === undefined ? "" : typeof v === "string" ? v : JSON.stringify(v);
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function exportCsv() {
+  const cols = ["item", "section", "field", "draft", "status", "value", "note", "engine_seen_first", "updated"];
+  const lines = [cols.join(",")];
+  for (const r of rows()) lines.push(cols.map((c) => csvCell(r[c])).join(","));
+  for (const { item, note } of exportPayload().item_notes) lines.push(cols.map((c) => csvCell({ item, note }[c] ?? "")).join(","));
+  lines.push(["#reviewer", "", "", "", "", csvCell(state.reviewer), "", "", ""].join(","));
+  lines.push(["#label_sha256", "", "", "", "", csvCell(DATA.meta.label_sha256), "", "", ""].join(","));
+  download(`review-${stamp()}.csv`, lines.join("\r\n") + "\r\n", "text/csv");
+}
+function importJson(file) {
+  file.text().then((t) => {
+    const p = JSON.parse(t);
+    if (p.format !== "rrlint-review/1") throw new Error("not a worksheet export");
+    if (JSON.stringify(p.worksheet.label_sha256) !== JSON.stringify(DATA.meta.label_sha256) &&
+        !confirm("The label files have changed since that export was made. Import anyway?")) return;
+    const s = blank();
+    s.reviewer = p.reviewer || "";
+    for (const r of p.conclusions) {
+      if (!r.status && !r.note) continue;
+      const c = { status: r.status, note: r.note, updated: r.updated };
+      if (r.status === "corrected") c.value = r.value;
+      if (r.engine_seen_first !== null && r.engine_seen_first !== undefined) c.engine_seen_first = r.engine_seen_first;
+      s.conclusions[ck(r.item, r.field)] = c;
+    }
+    for (const n of p.item_notes || []) s.item_notes[n.item] = n.note;
+    state = s; save(); document.getElementById("reviewer").value = state.reviewer; render();
+  }).catch((e) => alert("Import failed: " + e.message));
+}
+
+document.getElementById("reviewer").value = state.reviewer || "";
+document.getElementById("reviewer").addEventListener("change", (e) => { state.reviewer = e.target.value; save(); });
+document.getElementById("filter").addEventListener("change", renderNav);
+document.getElementById("search").addEventListener("input", renderNav);
+document.getElementById("prev").addEventListener("click", () => step(-1));
+document.getElementById("next").addEventListener("click", () => step(1));
+document.getElementById("export-json").addEventListener("click", () =>
+  download(`review-${stamp()}.json`, JSON.stringify(exportPayload(), null, 1) + "\n", "application/json"));
+document.getElementById("export-csv").addEventListener("click", exportCsv);
+document.getElementById("import-btn").addEventListener("click", () => document.getElementById("import").click());
+document.getElementById("import").addEventListener("change", (e) => e.target.files[0] && importJson(e.target.files[0]));
+document.getElementById("viewer-close").addEventListener("click", () => document.getElementById("viewer").classList.remove("open"));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") document.getElementById("viewer").classList.remove("open");
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === "j") step(1);
+  if (e.key === "k") step(-1);
+});
+render();
+</script>
+</body>
+</html>
