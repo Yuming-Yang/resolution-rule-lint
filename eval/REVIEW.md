@@ -13,3 +13,28 @@ Every label in `eval/` is a draft (DECISIONS.md, D8). Until these are reviewed, 
 Total: about 5–6 hours. Items 1 and 5 matter most: item 1 decides the headline extraction figure, item 5 is what a reader will repeat.
 
 After reviewing, rerun the evaluations (`uv run rrlint eval extraction --split test --reviewed`, `eval disputes`, `eval pairs`, `eval false-alarms`) and replace "pending review" in the README with the new figures.
+
+## Review worksheet
+
+`rrlint review sheet` puts the five items above on one offline HTML page, so the filings, the drafts and your conclusions sit side by side. It changes no label file and fills in no conclusion.
+
+```bash
+uv run rrlint review sheet            # downloads any missing filing (one request every two seconds)
+uv run rrlint review sheet --offline  # cached filings only
+```
+
+The page is written to `cache/review/worksheet.html`. It holds filing text, so it stays in the git-ignored cache (D1). Open it in any browser; it needs no network.
+
+Each item shows its ID, the draft value of every field, the question from the table above, the extractor's or linter's output for the same text (with the pattern or rule that produced it), and excerpts of the filing with file name, page and section. Excerpts are keyword matches that help find the clause; they are not a reading of it. "Full text" opens the whole filing at the excerpt.
+
+- **Conclusions.** For each field choose *Confirm draft*, *Correct* (then enter the value) or *Unclear*, and add a note. Nothing is pre-filled. Work is saved in the browser as you go; `j` and `k` move between items.
+- **Item 1 is reviewed blind by default.** The extractor's value for a test-split field stays hidden until you record a conclusion on that field, in line with "do not look at `results/extraction-test.json` first". *Show now* reveals it early and the export records that you did. `--hide-engine` sets which sections behave this way (`--hide-engine gold disputes`, or `--hide-engine` alone for none).
+- **Export.** *Export JSON* or *Export CSV* saves every field with its draft, your status, value and note, and the SHA-256 of the label files the page was built from. *Import JSON* restores a session in another browser.
+
+Then list where your conclusions depart from the drafts:
+
+```bash
+uv run rrlint review compare ~/Downloads/review-<time>.json --out cache/review/differences.md
+```
+
+The report counts confirmed, corrected, unclear and unreviewed fields per item type, lists each correction as draft → reviewed value with your note, and warns if the label files changed after the worksheet was built. Apply the corrections to the label files yourself, then rerun the evaluations as above.
