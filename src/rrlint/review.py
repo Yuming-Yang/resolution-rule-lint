@@ -8,11 +8,14 @@ by keyword cues per field; they help the reader find the clause and say
 nothing about which value is right.
 
 The worksheet never stores a conclusion of its own: every conclusion starts
-empty and is filled in by the reviewer. Nothing here writes to the label files.
+empty and is filled in by the reviewer. :func:`compare` reads the reviewer's
+export back and lists where it departs from the draft labels. Neither function
+writes to the label files.
 """
 
 from __future__ import annotations
 
+import csv
 import functools
 import hashlib
 import json
@@ -617,3 +620,194 @@ def render_html(data: dict) -> str:
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     blob = blob.replace("</", "<\\/").replace("<!--", "<\\!--")
     return TEMPLATE.read_text().replace("__DATA__", blob)
+
+
+# ------------------------------------------------------------ reading an export back
+
+
+def read_export(path: Path) -> dict:
+    """An export from the page, as JSON or CSV, in the JSON shape."""
+    if path.suffix.lower() == ".csv":
+        conclusions, notes, meta = [], [], {}
+        with path.open(newline="") as fh:
+            for row in csv.DictReader(fh):
+                if row["item"].startswith("#"):
+                    meta[row["item"][1:]] = row["value"]
+                elif not row["field"]:
+                    notes.append({"item": row["item"], "note": row["note"]})
+                else:
+                    conclusions.append(row)
+        hashes = json.loads(meta["label_sha256"]) if meta.get("label_sha256") else {}
+        return {
+            "format": FORMAT,
+            "reviewer": meta.get("reviewer", ""),
+            "worksheet": {"label_sha256": hashes},
+            "conclusions": conclusions,
+            "item_notes": notes,
+        }
+    data = json.loads(path.read_text())
+    if data.get("format") != FORMAT:
+        raise ValueError(f"{path} is not a worksheet export ({FORMAT})")
+    return data
+
+
+def _coerce(kind: str, value):
+    """A value from a CSV cell (always a string) or from JSON, in the field's type."""
+    if not isinstance(value, str):
+        return value
+    if value == "":
+        return None
+    if kind in ("list", "bool"):
+        try:
+            return json.loads(value)
+        except json.JSONDecodeError:
+            if kind == "list":
+                return [v.strip() for v in value.split(",") if v.strip()]
+    return value
+
+
+def _norm_value(kind: str, value):
+    if kind == "list":
+        if value is None:
+            return None
+        values = value if isinstance(value, list) else [value]
+        return sorted(str(v) for v in values)
+    if kind == "text" and isinstance(value, str):
+        return " ".join(value.split())
+    return value
+
+
+def compare(export: dict, items: list[dict], hashes_now: dict[str, str]) -> dict:
+    """Where the reviewer's conclusions depart from the draft labels as they are now."""
+    fields = {(it["id"], f["name"]): (it, f) for it in items for f in it["fields"]}
+    got: dict[tuple[str, str], dict] = {}
+    warnings = []
+    for row in export.get("conclusions", []):
+        key = (row["item"], row["field"])
+        if key not in fields:
+            if row.get("status"):
+                warnings.append(f"{row['item']} {row['field']}: not in the current label files")
+            continue
+        got[key] = row
+    then = export.get("worksheet", {}).get("label_sha256", {})
+    stale = sorted(k for k in set(then) | set(hashes_now) if then.get(k) != hashes_now.get(k))
+
+    counts = {
+        s: dict.fromkeys(("items", "fields", "confirmed", "corrected", "unclear", "open"), 0)
+        for s in SECTIONS
+    }
+    changes, unclear, notes, open_items, seen_first = [], [], [], {}, 0
+    for it in items:
+        c = counts[it["section"]]
+        c["items"] += 1
+        for f in it["fields"]:
+            c["fields"] += 1
+            row = got.get((it["id"], f["name"]), {})
+            status = row.get("status") or ""
+            note = row.get("note") or ""
+            if row.get("engine_seen_first") in (True, "true", "True"):
+                seen_first += 1
+            if status not in ("", "confirmed", "corrected", "unclear"):
+                warnings.append(f"{it['id']} {f['name']}: unknown status {status!r}")
+                status = ""
+            if not status:
+                c["open"] += 1
+                open_items[it["id"]] = open_items.get(it["id"], 0) + 1
+                continue
+            c[status] += 1
+            entry = {"item": it["id"], "field": f["name"], "draft": f["draft"], "note": note}
+            if status == "corrected":
+                value = _coerce(f["kind"], row.get("value"))
+                if value is None:
+                    warnings.append(f"{it['id']} {f['name']}: marked corrected with no value")
+                elif _norm_value(f["kind"], value) == _norm_value(f["kind"], f["draft"]):
+                    warnings.append(
+                        f"{it['id']} {f['name']}: marked corrected but the value equals the draft"
+                    )
+                changes.append({**entry, "reviewed": value})
+            elif status == "unclear":
+                unclear.append(entry)
+            elif note:
+                notes.append(entry)
+    item_notes = [n for n in export.get("item_notes", []) if n.get("note")]
+    return {
+        "reviewer": export.get("reviewer", ""),
+        "stale_files": stale,
+        "sections": counts,
+        "changes": changes,
+        "unclear": unclear,
+        "notes_on_confirmed": notes,
+        "item_notes": item_notes,
+        "open_items": open_items,
+        "engine_seen_first": seen_first,
+        "warnings": warnings,
+    }
+
+
+def _cell(v) -> str:
+    if v is None:
+        s = "—"
+    elif isinstance(v, str):
+        s = v
+    else:
+        s = json.dumps(v, ensure_ascii=False)
+    return s.replace("|", "\\|").replace("\n", " ")
+
+
+def report_markdown(report: dict) -> str:
+    lines = [
+        "# Label review: differences from the draft labels",
+        "",
+        f"Reviewer: {report['reviewer'] or '(not given)'}. "
+        "This report lists the reviewer's conclusions; it does not change any label file.",
+        "",
+    ]
+    if report["stale_files"]:
+        lines += [
+            "**The label files changed after the worksheet was built:** "
+            + ", ".join(f"`{f}`" for f in report["stale_files"])
+            + ". Drafts below are the current ones; rebuild the worksheet before reviewing more.",
+            "",
+        ]
+    lines += [
+        "| Section | Items | Fields | Confirmed | Corrected | Unclear | Not reviewed |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for s in SECTIONS:
+        c = report["sections"][s]
+        lines.append(
+            f"| {SECTION_TITLES[s]} | {c['items']} | {c['fields']} | {c['confirmed']} | "
+            f"{c['corrected']} | {c['unclear']} | {c['open']} |"
+        )
+    if report["engine_seen_first"]:
+        lines += [
+            "",
+            f"Extractor output was opened before the conclusion on "
+            f"{report['engine_seen_first']} field(s).",
+        ]
+
+    def table(title: str, rows: list[dict], with_value: bool) -> None:
+        nonlocal lines
+        lines += ["", f"## {title} ({len(rows)})", ""]
+        if not rows:
+            lines.append("None.")
+            return
+        head = "| Item | Field | Draft |" + (" Reviewed |" if with_value else "") + " Note |"
+        lines += [head, "|" + " --- |" * (head.count("|") - 1)]
+        for r in rows:
+            mid = f" {_cell(r['reviewed'])} |" if with_value else ""
+            item = f"| `{r['item']}` | `{r['field']}` | {_cell(r['draft'])} |"
+            lines.append(f"{item}{mid} {_cell(r['note'])} |")
+
+    table("Corrected", report["changes"], True)
+    table("Unclear", report["unclear"], False)
+    table("Notes on confirmed fields", report["notes_on_confirmed"], False)
+    lines += ["", f"## Item notes ({len(report['item_notes'])})", ""]
+    lines += [f"- `{n['item']}`: {_cell(n['note'])}" for n in report["item_notes"]] or ["None."]
+    lines += ["", f"## Not fully reviewed ({len(report['open_items'])} items)", ""]
+    lines += [f"- `{item}`: {n} field(s) open" for item, n in report["open_items"].items()] or [
+        "None."
+    ]
+    if report["warnings"]:
+        lines += ["", "## Warnings", ""] + [f"- {w}" for w in report["warnings"]]
+    return "\n".join(lines) + "\n"

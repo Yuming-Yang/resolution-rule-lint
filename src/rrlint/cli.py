@@ -454,6 +454,24 @@ def cmd_review_sheet(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_review_compare(args: argparse.Namespace) -> int:
+    from rrlint.review import build_items, compare, label_hashes, read_export, report_markdown
+
+    root = Path(args.root)
+    report = compare(read_export(Path(args.export)), build_items(root), label_hashes(root))
+    md = report_markdown(report)
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(md)
+        print(f"wrote {out}")
+    else:
+        print(md, end="")
+    if args.json:
+        Path(args.json).write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rrlint",
@@ -568,6 +586,12 @@ def build_parser() -> argparse.ArgumentParser:
         "(gold, disputes, pairs, false_alarms, readme; default: gold; none: give no value)",
     )
     p.set_defaults(func=cmd_review_sheet)
+    p = review_sub.add_parser("compare", help="compare an exported review with the draft labels")
+    p.add_argument("export", help="JSON or CSV exported from the worksheet")
+    p.add_argument("--root", default=".")
+    p.add_argument("--out", help="write the Markdown report here instead of stdout")
+    p.add_argument("--json", help="also write the report as JSON here")
+    p.set_defaults(func=cmd_review_compare)
     return parser
 
 

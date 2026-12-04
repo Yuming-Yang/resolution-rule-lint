@@ -1,3 +1,5 @@
+import csv
+import json
 from pathlib import Path
 
 from rrlint.cli import main
@@ -6,10 +8,14 @@ from rrlint.review import (
     FORMAT,
     LABEL_FILES,
     build_items,
+    compare,
     cue_excerpts,
+    label_hashes,
     locate,
     payload,
+    read_export,
     render_html,
+    report_markdown,
 )
 
 ROOT = Path(__file__).parent.parent
@@ -110,6 +116,117 @@ def test_page_is_self_contained_and_escapes_the_data():
     assert '"hide_engine":["gold"]' in page
 
 
+def _export(rows, hashes, reviewer="A. Author"):
+    return {
+        "format": FORMAT,
+        "reviewer": reviewer,
+        "worksheet": {"label_sha256": hashes},
+        "conclusions": rows,
+        "item_notes": [{"item": "readme:1", "note": "checked both PDFs"}],
+    }
+
+
+def test_compare_lists_departures_from_the_draft():
+    items = build_items(ROOT)
+    hashes = label_hashes(ROOT)
+    gold = items[0]
+    tz, carve, kind = (
+        next(f for f in gold["fields"] if f["name"] == n)
+        for n in ("timezone", "carve_out", "source_kind")
+    )
+    rows = [
+        {
+            "item": gold["id"],
+            "field": "timezone",
+            "status": "corrected",
+            "value": ["UTC"],
+            "note": "p. 3",
+        },
+        {
+            "item": gold["id"],
+            "field": "carve_out",
+            "status": "corrected",
+            "value": carve["draft"],
+            "note": "",
+        },
+        {"item": gold["id"], "field": "source_kind", "status": "unclear", "note": "ask"},
+        {
+            "item": gold["id"],
+            "field": "revisions",
+            "status": "confirmed",
+            "note": "",
+            "engine_seen_first": True,
+        },
+        {"item": "gold:KEX:1", "field": "timezone", "status": "confirmed"},
+    ]
+    report = compare(_export(rows, hashes), items, hashes)
+    assert report["stale_files"] == []
+    g = report["sections"]["gold"]
+    assert (g["corrected"], g["unclear"], g["confirmed"]) == (2, 1, 1)
+    assert g["open"] == g["fields"] - 4
+    assert report["changes"][0] == {
+        "item": gold["id"],
+        "field": "timezone",
+        "draft": tz["draft"],
+        "note": "p. 3",
+        "reviewed": ["UTC"],
+    }
+    assert report["unclear"][0]["draft"] == kind["draft"]
+    assert report["engine_seen_first"] == 1
+    assert any("equals the draft" in w for w in report["warnings"])
+    assert any("gold:KEX:1" in w for w in report["warnings"])
+    md = report_markdown(report)
+    assert "## Corrected (2)" in md and "A. Author" in md and "checked both PDFs" in md
+
+
+def test_compare_flags_label_files_changed_since_the_worksheet():
+    items = build_items(ROOT)
+    hashes = label_hashes(ROOT)
+    old = {**hashes, "eval/pairs/labels.jsonl": "0" * 64}
+    report = compare(_export([], old), items, hashes)
+    assert report["stale_files"] == ["eval/pairs/labels.jsonl"]
+    assert "changed after the worksheet was built" in report_markdown(report)
+
+
+def test_csv_export_reads_back_like_json(tmp_path):
+    items = build_items(ROOT)
+    hashes = label_hashes(ROOT)
+    pair = next(it for it in items if it["section"] == "pairs")
+    gold = items[0]
+    path = tmp_path / "review.csv"
+    cols = [
+        "item",
+        "section",
+        "field",
+        "draft",
+        "status",
+        "value",
+        "note",
+        "engine_seen_first",
+        "updated",
+    ]
+    with path.open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(cols)
+        w.writerow(
+            [pair["id"], "pairs", "same_underlying", "true", "corrected", "false", "x", "", ""]
+        )
+        w.writerow(
+            [gold["id"], "gold", "comparator", "[]", "corrected", '[">","<"]', "", "false", ""]
+        )
+        w.writerow([gold["id"], "gold", "", "", "", "", "item note, with comma", "", ""])
+        w.writerow(["#reviewer", "", "", "", "", "B. Author", "", "", ""])
+        w.writerow(["#label_sha256", "", "", "", "", json.dumps(hashes), "", "", ""])
+    export = read_export(path)
+    assert export["reviewer"] == "B. Author"
+    report = compare(export, items, hashes)
+    assert report["stale_files"] == []
+    reviewed = {(c["item"], c["field"]): c["reviewed"] for c in report["changes"]}
+    assert reviewed[(pair["id"], "same_underlying")] is False
+    assert reviewed[(gold["id"], "comparator")] == [">", "<"]
+    assert report["item_notes"] == [{"item": gold["id"], "note": "item note, with comma"}]
+
+
 def test_cli_builds_offline_and_leaves_labels_untouched(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(ROOT)
     before = {name: (ROOT / name).read_bytes() for name in LABEL_FILES}
@@ -123,5 +240,10 @@ def test_cli_builds_offline_and_leaves_labels_untouched(tmp_path, monkeypatch, c
     assert "159 items" in capsys.readouterr().out
     page = out.read_text()
     assert FORMAT in page
+    export = tmp_path / "export.json"
+    export.write_text(json.dumps(_export([], label_hashes(ROOT))))
+    report = tmp_path / "report.md"
+    assert main(["review", "compare", str(export), "--out", str(report)]) == 0
+    assert "Not fully reviewed (159 items)" in report.read_text()
     assert {name: (ROOT / name).read_bytes() for name in LABEL_FILES} == before
     assert not (tmp_path / "cache" / "http").exists()
