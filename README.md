@@ -93,7 +93,7 @@ Paraphrased from the CFTC filings (Polymarket US is QCX LLC). Pending review.
 
 ```bash
 uv sync
-uv run rrlint corpus fetch --recorded   # every filing in data/documents.jsonl (about 900 requests)
+uv run rrlint corpus fetch --recorded   # every filing in data/documents.jsonl, checked against its SHA-256
 uv run rrlint corpus extract
 uv run rrlint eval extraction --split test
 uv run rrlint eval disputes
@@ -103,7 +103,7 @@ uv run rrlint eval synthetic
 uv run rrlint report
 ```
 
-Requests are spaced two seconds apart and cached in `cache/`, so a second run sends none. `rrlint corpus index` and `rrlint corpus sample` rebuild the listing index and the sample from scratch; new filings arrive daily, so a fresh index will differ from the committed one. The corpus is described in [docs/corpus.md](docs/corpus.md); scope, labels and decisions in [SPEC.md](SPEC.md), [eval/gold/GUIDELINES.md](eval/gold/GUIDELINES.md) and [DECISIONS.md](DECISIONS.md); dispute cases and their sources in [docs/dispute-cases.md](docs/dispute-cases.md) and `eval/disputes/cases.jsonl`.
+A first full reproduction sends about 880 requests (426 filing pages and 454 documents) and takes about 70 minutes. Requests are spaced two seconds apart and cached in `cache/`, so a second run sends none. `--recorded` exits with status 1 if a downloaded document's SHA-256 differs from the one in `data/documents.jsonl`, or a recorded document is no longer listed; the committed row is kept. `rrlint corpus index` and `rrlint corpus sample` rebuild the listing index and the sample from scratch; new filings arrive daily, so a fresh index will differ from the committed one. The corpus is described in [docs/corpus.md](docs/corpus.md); scope, labels and decisions in [SPEC.md](SPEC.md), [eval/gold/GUIDELINES.md](eval/gold/GUIDELINES.md) and [DECISIONS.md](DECISIONS.md); dispute cases and their sources in [docs/dispute-cases.md](docs/dispute-cases.md) and `eval/disputes/cases.jsonl`.
 
 ## Development
 
