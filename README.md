@@ -42,7 +42,7 @@ Every number comes from one command; outputs are in `results/`. All labels are p
 | Field extraction, 31 dev filings | `rrlint eval extraction --split dev` | 97.4% over 15 fields (rules tuned here), *pending review* |
 | Field extraction, 29 held-out test filings | `rrlint eval extraction --split test` | 87.6%, *pending review* |
 | Dispute recall, 18 cases with rule text | `rrlint eval disputes` | 16 of 18 flagged in the dispute's category; 4 of 6 on full filings, see below; *pending review* |
-| False alarms, 200 filings with no known dispute | `rrlint eval false-alarms` | 2.1 warnings per filing; 38 of 48 judged findings are real gaps (79%), *pending review* |
+| False alarms, 200 filings with no known dispute | `rrlint eval false-alarms` | 2.1 warnings per filing; 38 of 48 judged findings are real gaps (79%), counted by the same command from the `judgement` field of `eval/false-alarms/sample.jsonl` (2 judged unclear left out), *pending review* |
 | Real Kalshi / Polymarket US pairs (24) | `rrlint eval pairs` | per-field difference detection: precision 0.71, recall 0.88, *pending review* |
 | One-field edits to 60 filings | `rrlint eval synthetic` | edited field reported in 85–100% of pairs; 100 of 100 control edits show no difference; *pending review* |
 
@@ -93,7 +93,7 @@ Paraphrased from the CFTC filings (Polymarket US is QCX LLC). Pending review.
 
 ```bash
 uv sync
-uv run rrlint corpus fetch --recorded   # every filing in data/documents.jsonl (about 900 requests)
+uv run rrlint corpus fetch --recorded   # every filing in data/documents.jsonl, checked against its SHA-256
 uv run rrlint corpus extract
 uv run rrlint eval extraction --split test
 uv run rrlint eval disputes
@@ -103,7 +103,7 @@ uv run rrlint eval synthetic
 uv run rrlint report
 ```
 
-Requests are spaced two seconds apart and cached in `cache/`, so a second run sends none. `rrlint corpus index` and `rrlint corpus sample` rebuild the listing index and the sample from scratch; new filings arrive daily, so a fresh index will differ from the committed one. The corpus is described in [docs/corpus.md](docs/corpus.md); scope, labels and decisions in [SPEC.md](SPEC.md), [eval/gold/GUIDELINES.md](eval/gold/GUIDELINES.md) and [DECISIONS.md](DECISIONS.md); dispute cases and their sources in [docs/dispute-cases.md](docs/dispute-cases.md) and `eval/disputes/cases.jsonl`.
+A first full reproduction sends about 880 requests (426 filing pages and 454 documents). Requests are spaced two seconds apart, so it takes at least 30 minutes; one run took 36. Responses are cached in `cache/`, so a second run sends none. `--recorded` exits with status 1 if a downloaded document's SHA-256 differs from the one in `data/documents.jsonl`, or a recorded document is no longer listed; the committed row is kept. `rrlint corpus index` and `rrlint corpus sample` rebuild the listing index and the sample from scratch; new filings arrive daily, so a fresh index will differ from the committed one. The corpus is described in [docs/corpus.md](docs/corpus.md); scope, labels and decisions in [SPEC.md](SPEC.md), [eval/gold/GUIDELINES.md](eval/gold/GUIDELINES.md) and [DECISIONS.md](DECISIONS.md); dispute cases and their sources in [docs/dispute-cases.md](docs/dispute-cases.md) and `eval/disputes/cases.jsonl`.
 
 ## Development
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 
 from rrlint.lint import lint
 
@@ -72,3 +73,43 @@ def precision_sample(findings: list[dict], size: int = 50, seed: int = 0) -> lis
             out.append(f)
             taken[f["rule"]] += 1
     return out
+
+
+JUDGEMENTS = ("real", "false_alarm", "unclear")
+
+
+def judgement_summary(rows: Iterable[dict]) -> dict:
+    """Tally the judgements in the precision sample.
+
+    Precision is the share of judged findings that are real gaps; findings judged
+    ``unclear`` are left out of both numerator and denominator.
+    """
+    rows = list(rows)
+    counts = Counter(r.get("judgement") or "unjudged" for r in rows)
+    real, false_alarm = counts["real"], counts["false_alarm"]
+    decided = real + false_alarm
+    return {
+        "findings": len(rows),
+        **{j: counts[j] for j in JUDGEMENTS},
+        "unjudged": counts["unjudged"],
+        "other": sum(n for j, n in counts.items() if j not in (*JUDGEMENTS, "unjudged")),
+        "judged_by": sorted({r.get("judged_by") or "" for r in rows} - {""}),
+        "precision": round(real / decided, 3) if decided else None,
+        "precision_numerator": real,
+        "precision_denominator": decided,
+    }
+
+
+def format_judgements(summary: dict, source: str) -> list[str]:
+    who = ", ".join(summary["judged_by"]) or "no judge recorded"
+    counts = ", ".join(f"{j} {summary[j]}" for j in JUDGEMENTS)
+    for extra in ("unjudged", "other"):
+        if summary[extra]:
+            counts += f", {extra} {summary[extra]}"
+    lines = [f"judgements in {source} ({summary['findings']} findings; {who}): {counts}"]
+    if summary["precision"] is None:
+        lines.append("precision excluding unclear: no finding judged real or false_alarm")
+    else:
+        n, d = summary["precision_numerator"], summary["precision_denominator"]
+        lines.append(f"precision excluding unclear: {n}/{d} = {n / d:.1%}")
+    return lines
