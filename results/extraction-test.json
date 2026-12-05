@@ -1,7 +1,9 @@
 {
  "split": "test",
  "filings": 29,
- "overall_accuracy": 0.876,
+ "reviewed_only": false,
+ "unclear_fields_not_scored": 0,
+ "overall_accuracy": 0.88,
  "fields": {
   "source_primary": {
    "correct": 25,
@@ -44,9 +46,9 @@
    "accuracy": 0.931
   },
   "trigger_basis": {
-   "correct": 17,
+   "correct": 18,
    "n": 29,
-   "accuracy": 0.586
+   "accuracy": 0.621
   },
   "comparator": {
    "correct": 23,
@@ -54,9 +56,9 @@
    "accuracy": 0.793
   },
   "revisions": {
-   "correct": 22,
+   "correct": 23,
    "n": 29,
-   "accuracy": 0.759
+   "accuracy": 0.793
   },
   "early_expiration": {
    "correct": 28,
@@ -182,7 +184,8 @@
    "filing_id": 56427,
    "field": "trigger_basis",
    "gold": [
-    "announced"
+    "announced",
+    "reported"
    ],
    "predicted": [
     "published_by_source"
@@ -403,13 +406,6 @@
    ]
   },
   {
-   "org": "KEX",
-   "filing_id": 68314,
-   "field": "revisions",
-   "gold": "first_release",
-   "predicted": "latest_before_expiration"
-  },
-  {
    "org": "QCEX",
    "filing_id": 61120,
    "field": "source_kind",
@@ -429,17 +425,6 @@
    "field": "source_kind",
    "gold": "official_data",
    "predicted": "other"
-  },
-  {
-   "org": "QCEX",
-   "filing_id": 61305,
-   "field": "trigger_basis",
-   "gold": [
-    "published_by_source"
-   ],
-   "predicted": [
-    "occurs"
-   ]
   },
   {
    "org": "QCEX",

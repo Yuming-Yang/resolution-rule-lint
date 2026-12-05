@@ -1,0 +1,187 @@
+{
+ "split": "test",
+ "filings": 10,
+ "reviewed_only": true,
+ "unclear_fields_not_scored": 1,
+ "overall_accuracy": 0.926,
+ "fields": {
+  "source_primary": {
+   "correct": 10,
+   "n": 10,
+   "accuracy": 1.0
+  },
+  "source_kind": {
+   "correct": 6,
+   "n": 10,
+   "accuracy": 0.6
+  },
+  "source_fallbacks": {
+   "correct": 10,
+   "n": 10,
+   "accuracy": 1.0
+  },
+  "source_order": {
+   "correct": 10,
+   "n": 10,
+   "accuracy": 1.0
+  },
+  "source_binding": {
+   "correct": 10,
+   "n": 10,
+   "accuracy": 1.0
+  },
+  "window_inclusive": {
+   "correct": 9,
+   "n": 10,
+   "accuracy": 0.9
+  },
+  "timezone": {
+   "correct": 10,
+   "n": 10,
+   "accuracy": 1.0
+  },
+  "unzoned_time": {
+   "correct": 9,
+   "n": 10,
+   "accuracy": 0.9
+  },
+  "trigger_basis": {
+   "correct": 9,
+   "n": 10,
+   "accuracy": 0.9
+  },
+  "comparator": {
+   "correct": 8,
+   "n": 9,
+   "accuracy": 0.889
+  },
+  "revisions": {
+   "correct": 10,
+   "n": 10,
+   "accuracy": 1.0
+  },
+  "early_expiration": {
+   "correct": 10,
+   "n": 10,
+   "accuracy": 1.0
+  },
+  "carve_out": {
+   "correct": 9,
+   "n": 10,
+   "accuracy": 0.9
+  },
+  "discretion": {
+   "correct": 10,
+   "n": 10,
+   "accuracy": 1.0
+  },
+  "vague_terms": {
+   "correct": 8,
+   "n": 10,
+   "accuracy": 0.8
+  }
+ },
+ "errors": [
+  {
+   "org": "KEX",
+   "filing_id": 52717,
+   "field": "source_kind",
+   "gold": "official_statement",
+   "predicted": "other"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 52717,
+   "field": "vague_terms",
+   "gold": [
+    "hit"
+   ],
+   "predicted": [
+    "agreement"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 56427,
+   "field": "source_kind",
+   "gold": "official_statement",
+   "predicted": "other"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 56427,
+   "field": "trigger_basis",
+   "gold": [
+    "announced",
+    "reported"
+   ],
+   "predicted": [
+    "published_by_source"
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 65745,
+   "field": "source_kind",
+   "gold": "official_data",
+   "predicted": "other"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 65745,
+   "field": "window_inclusive",
+   "gold": "not_stated",
+   "predicted": "stated"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 65745,
+   "field": "unzoned_time",
+   "gold": "no",
+   "predicted": "yes"
+  },
+  {
+   "org": "KEX",
+   "filing_id": 66962,
+   "field": "comparator",
+   "gold": [
+    ">"
+   ],
+   "predicted": [
+    "=="
+   ]
+  },
+  {
+   "org": "KEX",
+   "filing_id": 66962,
+   "field": "carve_out",
+   "gold": [
+    "death",
+    "cancellation",
+    "postponement",
+    "last_traded_price"
+   ],
+   "predicted": [
+    "cancellation",
+    "death",
+    "last_traded_price"
+   ]
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 61305,
+   "field": "source_kind",
+   "gold": "official_data",
+   "predicted": "other"
+  },
+  {
+   "org": "QCEX",
+   "filing_id": 61371,
+   "field": "vague_terms",
+   "gold": [],
+   "predicted": [
+    "approve"
+   ]
+  }
+ ]
+}
