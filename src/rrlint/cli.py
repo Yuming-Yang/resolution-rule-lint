@@ -226,9 +226,12 @@ def cmd_gold_select(args: argparse.Namespace) -> int:
 def cmd_eval_extraction(args: argparse.Namespace) -> int:
     from rrlint.evaluate import evaluate, markdown, write
 
-    result = evaluate(Path(args.labels), Path(args.data), Path(args.cache), args.split)
-    write(result, Path(args.out or f"results/extraction-{args.split}.json"))
-    print(markdown(result, pending_review=args.split == "test" and not args.reviewed))
+    result = evaluate(
+        Path(args.labels), Path(args.data), Path(args.cache), args.split, args.reviewed
+    )
+    suffix = "-reviewed" if args.reviewed else ""
+    write(result, Path(args.out or f"results/extraction-{args.split}{suffix}.json"))
+    print(markdown(result, pending_review=args.split == "test"))
     return 0
 
 
@@ -558,7 +561,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--split", choices=["dev", "test"], default="dev")
     p.add_argument("--labels", default="eval/gold/labels.jsonl")
     p.add_argument("--out")
-    p.add_argument("--reviewed", action="store_true", help="test labels have been reviewed")
+    p.add_argument(
+        "--reviewed",
+        action="store_true",
+        help="score only filings with a review record, skipping fields it left unclear",
+    )
     p.set_defaults(func=cmd_eval_extraction)
 
     p = ev_sub.add_parser("synthetic", parents=[common], help="diff on one-field edits")
