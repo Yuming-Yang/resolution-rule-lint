@@ -14,6 +14,34 @@ Total: about 5–6 hours. Items 1 and 5 matter most: item 1 decides the headline
 
 After reviewing, rerun the evaluations (`uv run rrlint eval extraction --split test --reviewed`, `eval disputes`, `eval pairs`, `eval false-alarms`) and replace "pending review" in the README with the new figures.
 
+## Minimal review (chosen 2026-12-05)
+
+The full review above is not being done for now. The minimal review covers the two items that matter most, about 1.5 hours:
+
+1. **Item 5, the five README differences** (30 min): every claim, both filings.
+2. **Item 1 on a sample of 10 of the 29 test filings** (about 1 hour), reviewed blind as above. The sample was drawn before any review, stratified by venue in proportion to the test split (19 KEX, 10 QCEX), with a fixed seed:
+
+   | Venue | Filings |
+   | --- | --- |
+   | KEX | 52717, 56427, 64318, 65745, 66962, 67699, 68314 |
+   | QCEX | 61305, 61371, 64974 |
+
+   To redraw it:
+
+   ```bash
+   python3 -c "import json,random,collections;r=[json.loads(l) for l in open('eval/gold/labels.jsonl')];t=sorted((x['org'],x['filing_id']) for x in r if x['split']=='test');c=collections.Counter(o for o,_ in t);g=random.Random(20261205);print(sorted(sum((g.sample([i for i in t if i[0]==o],round(10*c[o]/len(t))) for o in sorted(c)),[])))"
+   ```
+
+In the worksheet, review only these ten filings in item 1 and all of item 5; leave the rest unreviewed. `rrlint review compare` reports them as unreviewed.
+
+After the review, the README reports only what was reviewed:
+
+- extraction accuracy on the ten reviewed test filings, against the reviewed labels, with the sample size stated;
+- how many draft field labels the review changed, out of 150;
+- the five differences, as confirmed or corrected.
+
+Evaluations that rest on unreviewed labels (dev extraction, the other 19 test filings, disputes, real pairs, false alarms) leave the headline results and are listed separately as draft-label figures. The synthetic edit test needs no labels, since its answers come from the edits, so it stays.
+
 ## Review worksheet
 
 `rrlint review sheet` puts the five items above on one offline HTML page, so the filings, the drafts and your conclusions sit side by side. It changes no label file and fills in no conclusion.
