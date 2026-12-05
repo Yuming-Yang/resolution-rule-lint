@@ -16,6 +16,8 @@ After reviewing, rerun the evaluations (`uv run rrlint eval extraction --split t
 
 ## Minimal review (chosen 2026-12-05)
 
+**Done 2026-12-05.** Item 5: 4 claims confirmed, 1 corrected. Item 1 on the ten sampled filings: 146 of 150 fields confirmed, 3 corrected, 1 left unclear. Conclusions are in [`review/minimal-review-2026-12-05.json`](review/minimal-review-2026-12-05.json); the corrections are applied to `gold/labels.jsonl`, and each reviewed row carries a `review` record. `uv run rrlint eval extraction --split test --reviewed` scores the reviewed rows only.
+
 The full review above is not being done for now. The minimal review covers the two items that matter most, about 1.5 hours:
 
 1. **Item 5, the five README differences** (30 min): every claim, both filings.

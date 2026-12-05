@@ -56,3 +56,11 @@ The author accepted the SPEC and every proposal in its Decisions table as writte
 - **Recall on short texts is not informative.** Titles and fragments trigger almost every rule. The README leads with recall on full filings (4 of 6) rather than the overall 16 of 18.
 - **No rule was changed after the recall result.** Two misses (cases 26 and 29) and an extraction slip on case 21 (the source list after "<leader>," is cut) are left as they are.
 - **Report scope.** `rrlint report` describes the downloaded filings only: the stratified sample plus filings used by the evaluations. The share figures are linter findings, not hand-checked facts.
+
+## 2026-12-05: minimal label review
+
+- **D8 applied to a sample.** The full review in `eval/REVIEW.md` (about 5–6 hours) was replaced by a minimal one: the five README differences, and 10 of the 29 test filings drawn by venue with seed 20261205 before any review. The README headline uses only what this covers; every other evaluation is listed as a draft-label figure.
+- **Blind to the extractor.** Each field was decided from the terms text and `eval/gold/GUIDELINES.md` before the extractor's value was looked at. Two of the three corrections nevertheless moved a label to the extractor's value; the README says so.
+- **Not an independent annotation.** The review is a second reading of the same guidelines. It can catch misreadings and omissions, not a consistent misreading of a field, so no agreement figure is reported.
+- **Unclear fields are not scored.** QCEX 61305's `comparator` depends on an example in the terms (`4+` VEI) rather than a stated operator. It was left unclear, recorded in the row's `review` field, and `--reviewed` skips it.
+- **Conclusions are committed.** `eval/review/minimal-review-2026-12-05.json` holds every conclusion with the clause it rests on; it contains no filing text beyond short quotations.

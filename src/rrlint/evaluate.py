@@ -71,7 +71,14 @@ def match(field: str, gold: object, predicted: object) -> bool:
     return gold == predicted
 
 
-def evaluate(labels_path: Path, data: Path, cache: Path, split: str) -> dict:
+def evaluate(
+    labels_path: Path, data: Path, cache: Path, split: str, reviewed_only: bool = False
+) -> dict:
+    """Score extraction against the gold labels of one split.
+
+    With ``reviewed_only``, only rows carrying a ``review`` record count, and any
+    field the review left ``unclear`` is not scored.
+    """
     fetcher = Fetcher(cache)
     urls = {
         (d["org"], d["filing_id"]): d["url"]
@@ -81,10 +88,17 @@ def evaluate(labels_path: Path, data: Path, cache: Path, split: str) -> dict:
     per_field: dict[str, list[bool]] = defaultdict(list)
     errors = []
     labels = [r for r in read_jsonl(labels_path) if r["split"] == split]
+    if reviewed_only:
+        labels = [r for r in labels if r.get("review")]
+    unscored = 0
     for gold in labels:
         text = cached_text(fetcher, urls[(gold["org"], gold["filing_id"])])
         spec = extract(text, venue=gold["org"])
+        skip = set(gold["review"].get("unclear", [])) if reviewed_only else set()
+        unscored += len(skip)
         for field in SCORED_FIELDS:
+            if field in skip:
+                continue
             f = spec.get(field)
             predicted = f.value if f is not None else None
             ok = match(field, gold[field], predicted)
@@ -108,6 +122,8 @@ def evaluate(labels_path: Path, data: Path, cache: Path, split: str) -> dict:
     return {
         "split": split,
         "filings": len(labels),
+        "reviewed_only": reviewed_only,
+        "unclear_fields_not_scored": unscored,
         "overall_accuracy": round(total / count, 3) if count else None,
         "fields": fields,
         "errors": errors,
@@ -115,7 +131,13 @@ def evaluate(labels_path: Path, data: Path, cache: Path, split: str) -> dict:
 
 
 def markdown(result: dict, pending_review: bool) -> str:
-    note = " (pending author review)" if pending_review else ""
+    if result.get("reviewed_only"):
+        note = " with reviewed labels"
+        skipped = result.get("unclear_fields_not_scored", 0)
+        if skipped:
+            note += f"; {skipped} field(s) left unclear by the review are not scored"
+    else:
+        note = " (draft labels, pending review)" if pending_review else ""
     lines = [
         f"Split `{result['split']}`, {result['filings']} filings{note}. "
         f"Overall field accuracy {result['overall_accuracy']:.1%}.",

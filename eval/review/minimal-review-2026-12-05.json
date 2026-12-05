@@ -1,0 +1,1261 @@
+{
+ "format": "rrlint-review/1",
+ "reviewer": "minimal review, 2026-12-05",
+ "worksheet": {
+  "label_sha256": {
+   "eval/gold/labels.jsonl": "68e322e714e9ce0017143abb5089364e3b7fbec4ee143ba4c0fbd490f8468f6d",
+   "eval/disputes/cases.jsonl": "e906e04d42eb65704cae7971660b9f26e5982ae215bcda0481702e57dd8ef4ab",
+   "eval/pairs/labels.jsonl": "bcb1e2f2ba7bcbecc573409d1fbd3a8e88278caf6447884c3c126df56896271d",
+   "eval/false-alarms/sample.jsonl": "fb5ee5c6c2938a9905a8c87f6d9b0d3099f00d340cfcc7ec9919499dd97f2152",
+   "README.md": "6bfb5fca47ae43bc63ad9677a99ea6bc00d3006b3403443e69f27ceb32af97dd"
+  }
+ },
+ "conclusions": [
+  {
+   "item": "gold:KEX:52717",
+   "field": "source_primary",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:52717",
+   "field": "source_kind",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:52717",
+   "field": "source_fallbacks",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:52717",
+   "field": "source_order",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:52717",
+   "field": "source_binding",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:52717",
+   "field": "window_inclusive",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:52717",
+   "field": "timezone",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:52717",
+   "field": "unzoned_time",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:52717",
+   "field": "trigger_basis",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:52717",
+   "field": "comparator",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:52717",
+   "field": "revisions",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:52717",
+   "field": "early_expiration",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:52717",
+   "field": "carve_out",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:52717",
+   "field": "discretion",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:52717",
+   "field": "vague_terms",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:56427",
+   "field": "source_primary",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:56427",
+   "field": "source_kind",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": "Mixed list: the network, the production company and official accounts (official_statement) and a list of outlets (media_consensus). The first-named sources and most of the 'officially announced' routes are official statements, so the draft stands."
+  },
+  {
+   "item": "gold:KEX:56427",
+   "field": "source_fallbacks",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:56427",
+   "field": "source_order",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:56427",
+   "field": "source_binding",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:56427",
+   "field": "window_inclusive",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:56427",
+   "field": "timezone",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:56427",
+   "field": "unzoned_time",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:56427",
+   "field": "trigger_basis",
+   "engine_seen_first": false,
+   "status": "corrected",
+   "value": [
+    "announced",
+    "reported"
+   ],
+   "note": "Payout Criterion: 'A formal series order or greenlight is reported by Source Agencies' and 'Industry trades report a formal pickup' each count as officially announced, so a media report is enough."
+  },
+  {
+   "item": "gold:KEX:56427",
+   "field": "comparator",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:56427",
+   "field": "revisions",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:56427",
+   "field": "early_expiration",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:56427",
+   "field": "carve_out",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:56427",
+   "field": "discretion",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:56427",
+   "field": "vague_terms",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:64318",
+   "field": "source_primary",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:64318",
+   "field": "source_kind",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:64318",
+   "field": "source_fallbacks",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:64318",
+   "field": "source_order",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:64318",
+   "field": "source_binding",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:64318",
+   "field": "window_inclusive",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:64318",
+   "field": "timezone",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:64318",
+   "field": "unzoned_time",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:64318",
+   "field": "trigger_basis",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:64318",
+   "field": "comparator",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:64318",
+   "field": "revisions",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:64318",
+   "field": "early_expiration",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:64318",
+   "field": "carve_out",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:64318",
+   "field": "discretion",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:64318",
+   "field": "vague_terms",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:65745",
+   "field": "source_primary",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:65745",
+   "field": "source_kind",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:65745",
+   "field": "source_fallbacks",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:65745",
+   "field": "source_order",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:65745",
+   "field": "source_binding",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:65745",
+   "field": "window_inclusive",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:65745",
+   "field": "timezone",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:65745",
+   "field": "unzoned_time",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:65745",
+   "field": "trigger_basis",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:65745",
+   "field": "comparator",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:65745",
+   "field": "revisions",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:65745",
+   "field": "early_expiration",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:65745",
+   "field": "carve_out",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": "Death clause (last traded price), postponed convening (measured on actual convening), last fair price if the House never convenes."
+  },
+  {
+   "item": "gold:KEX:65745",
+   "field": "discretion",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:65745",
+   "field": "vague_terms",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:66962",
+   "field": "source_primary",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:66962",
+   "field": "source_kind",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:66962",
+   "field": "source_fallbacks",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:66962",
+   "field": "source_order",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:66962",
+   "field": "source_binding",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:66962",
+   "field": "window_inclusive",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:66962",
+   "field": "timezone",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:66962",
+   "field": "unzoned_time",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:66962",
+   "field": "trigger_basis",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:66962",
+   "field": "comparator",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:66962",
+   "field": "revisions",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:66962",
+   "field": "early_expiration",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:66962",
+   "field": "carve_out",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:66962",
+   "field": "discretion",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:66962",
+   "field": "vague_terms",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:67699",
+   "field": "source_primary",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:67699",
+   "field": "source_kind",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:67699",
+   "field": "source_fallbacks",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:67699",
+   "field": "source_order",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:67699",
+   "field": "source_binding",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:67699",
+   "field": "window_inclusive",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:67699",
+   "field": "timezone",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:67699",
+   "field": "unzoned_time",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:67699",
+   "field": "trigger_basis",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:67699",
+   "field": "comparator",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:67699",
+   "field": "revisions",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:67699",
+   "field": "early_expiration",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:67699",
+   "field": "carve_out",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:67699",
+   "field": "discretion",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:67699",
+   "field": "vague_terms",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:68314",
+   "field": "source_primary",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:68314",
+   "field": "source_kind",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:68314",
+   "field": "source_fallbacks",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:68314",
+   "field": "source_order",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:68314",
+   "field": "source_binding",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:68314",
+   "field": "window_inclusive",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:68314",
+   "field": "timezone",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:68314",
+   "field": "unzoned_time",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:68314",
+   "field": "trigger_basis",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:68314",
+   "field": "comparator",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:68314",
+   "field": "revisions",
+   "engine_seen_first": false,
+   "status": "corrected",
+   "value": "latest_before_expiration",
+   "note": "'Only values published as of the applicable Determination Time shall be used': the value in force at a stated cut-off (11:59 PM ET on the tenth day after the month) governs, so corrections before the cut-off count. That is the guideline's 'latest before expiration (or another stated cut-off)', not the first release."
+  },
+  {
+   "item": "gold:KEX:68314",
+   "field": "early_expiration",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:68314",
+   "field": "carve_out",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:68314",
+   "field": "discretion",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:KEX:68314",
+   "field": "vague_terms",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61305",
+   "field": "source_primary",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61305",
+   "field": "source_kind",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61305",
+   "field": "source_fallbacks",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61305",
+   "field": "source_order",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61305",
+   "field": "source_binding",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61305",
+   "field": "window_inclusive",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61305",
+   "field": "timezone",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61305",
+   "field": "unzoned_time",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61305",
+   "field": "trigger_basis",
+   "engine_seen_first": false,
+   "status": "corrected",
+   "value": [
+    "occurs"
+   ],
+   "note": "Payout Condition: 'met if {classification} volcanic activity occurs in {area} during {period}'. The eruption has to happen in the period; classification by the monitoring agency is how it is measured, and Delayed Measurement lets the data arrive later."
+  },
+  {
+   "item": "gold:QCEX:61305",
+   "field": "comparator",
+   "engine_seen_first": false,
+   "status": "unclear",
+   "value": null,
+   "note": "{classification} is 'the type or size of volcanic eruption specified in the Contract Terms (e.g., 4+ Volcanic Explosivity Index rating)'. The template names no operator; the example implies >= but the terms leave the comparison to the Contract Terms."
+  },
+  {
+   "item": "gold:QCEX:61305",
+   "field": "revisions",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61305",
+   "field": "early_expiration",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61305",
+   "field": "carve_out",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61305",
+   "field": "discretion",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61305",
+   "field": "vague_terms",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61371",
+   "field": "source_primary",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61371",
+   "field": "source_kind",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61371",
+   "field": "source_fallbacks",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61371",
+   "field": "source_order",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61371",
+   "field": "source_binding",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61371",
+   "field": "window_inclusive",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61371",
+   "field": "timezone",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61371",
+   "field": "unzoned_time",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61371",
+   "field": "trigger_basis",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61371",
+   "field": "comparator",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61371",
+   "field": "revisions",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61371",
+   "field": "early_expiration",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61371",
+   "field": "carve_out",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61371",
+   "field": "discretion",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:61371",
+   "field": "vague_terms",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:64974",
+   "field": "source_primary",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:64974",
+   "field": "source_kind",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:64974",
+   "field": "source_fallbacks",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:64974",
+   "field": "source_order",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:64974",
+   "field": "source_binding",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:64974",
+   "field": "window_inclusive",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:64974",
+   "field": "timezone",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:64974",
+   "field": "unzoned_time",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:64974",
+   "field": "trigger_basis",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:64974",
+   "field": "comparator",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:64974",
+   "field": "revisions",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:64974",
+   "field": "early_expiration",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": "Expires on the earlier of the release day or 90 days after the period; the release is the scheduled event, and there is no accelerated-settlement clause, so not_stated stands."
+  },
+  {
+   "item": "gold:QCEX:64974",
+   "field": "carve_out",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:64974",
+   "field": "discretion",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "gold:QCEX:64974",
+   "field": "vague_terms",
+   "engine_seen_first": false,
+   "status": "confirmed",
+   "value": null,
+   "note": ""
+  },
+  {
+   "item": "readme:1",
+   "field": "claim",
+   "status": "confirmed",
+   "value": null,
+   "note": "KEX 56214 Appendix A: 'If <leader> leaves solely because they have died, the associated market will resolve and the Exchange will determine the payouts ... based upon the last traded price (prior to the death).' QCEX 63372 never mentions death; its 'Means of Departure' clause says resignation, removal, dismissal, replacement 'or other means of departure all qualify'. The README wording holds; 'plausibly' stays because death is not named.",
+   "engine_seen_first": false
+  },
+  {
+   "item": "readme:2",
+   "field": "claim",
+   "status": "confirmed",
+   "value": null,
+   "note": "QCEX 68175 and 68172: Primary Source is the NWS Daily Climate Report (CLI), secondary NCEI. KEX 67663 (snowfall) and 67660 (rain): Source Agencies 'in hierarchical order, The Weather Company ... and the National Weather Service'.",
+   "engine_seen_first": false
+  },
+  {
+   "item": "readme:3",
+   "field": "claim",
+   "status": "confirmed",
+   "value": null,
+   "note": "QCEX 68240: value of the USA30 index at 3:55 PM ET 'as disseminated in the mid field' of Chainlink's US30/USD stream; Primary Source Chainlink. KEX 64822: official closing value of the DJIA, Source Agencies headed by S&P Dow Jones Indices.",
+   "engine_seen_first": false
+  },
+  {
+   "item": "readme:4",
+   "field": "claim",
+   "status": "confirmed",
+   "value": null,
+   "note": "QCEX 63414: value of bitcoin (CF Benchmarks BRTI) at 2:30 PM ET on the date. KEX 52482: simple average of BRTI over the hour before <time>, ignoring the top and bottom 20%, at any point 'between Issuance and <date>'.",
+   "engine_seen_first": false
+  },
+  {
+   "item": "readme:5",
+   "field": "claim",
+   "status": "corrected",
+   "value": "Polymarket US Treasury par-yield contracts fix the first published value (QCEX 64955), and its earthquake contracts fix the USGS magnitude as published 24 hours after the quake (QCEX 68421); Kalshi counts revisions until expiration (KEX 63761, and KEX 60928 except in its 'first published' mode). *Scenario:* the source revises a figure across the strike.",
+   "note": "QCEX 64955 fixes the first published Treasury yield. QCEX 68421 does not fix the first published magnitude: 'The USGS preferred magnitude ... as published 24 hours after the event origin time is final and controlling.' KEX 63761: 'revisions shall be encompassed through to the Expiration time'. KEX 60928 counts revisions up to expiration, but its 'first' mode compares first-published values.",
+   "engine_seen_first": false
+  }
+ ],
+ "item_notes": []
+}

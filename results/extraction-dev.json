@@ -1,6 +1,8 @@
 {
  "split": "dev",
  "filings": 31,
+ "reviewed_only": false,
+ "unclear_fields_not_scored": 0,
  "overall_accuracy": 0.974,
  "fields": {
   "source_primary": {
