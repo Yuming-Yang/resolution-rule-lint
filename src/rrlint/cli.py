@@ -307,7 +307,7 @@ def cmd_eval_false_alarms(args: argparse.Namespace) -> int:
     import hashlib
 
     from rrlint.corpus import cached_text, read_jsonl, write_jsonl
-    from rrlint.eval_lint import precision_sample, stats
+    from rrlint.eval_lint import format_judgements, judgement_summary, precision_sample, stats
     from rrlint.http import Fetcher
 
     data = Path(args.data)
@@ -338,6 +338,8 @@ def cmd_eval_false_alarms(args: argparse.Namespace) -> int:
     print(json.dumps({k: v for k, v in summary.items() if k != "rules"}))
     for rule, r in summary["rules"].items():
         print(rule, r)
+    for line in format_judgements(judgement_summary(read_jsonl(sample_path)), str(sample_path)):
+        print(line)
     return 0
 
 

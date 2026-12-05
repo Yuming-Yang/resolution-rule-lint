@@ -33,3 +33,34 @@ def test_false_alarm_stats_and_sample_cap():
     ]
     sample = precision_sample(many, size=12)
     assert len(sample) == 8  # at most 12 // 3 = 4 per rule, two rules
+
+
+def test_judgement_summary_excludes_unclear_from_precision():
+    from rrlint.eval_lint import format_judgements, judgement_summary
+
+    rows = [{"judgement": "real"}] * 3 + [{"judgement": "false_alarm"}, {"judgement": "unclear"}]
+    s = judgement_summary(rows)
+    assert (s["real"], s["false_alarm"], s["unclear"]) == (3, 1, 1)
+    assert s["precision"] == 0.75
+    assert format_judgements(s, "x.jsonl")[-1] == "precision excluding unclear: 3/4 = 75.0%"
+
+
+def test_judgement_summary_on_the_committed_sample():
+    from pathlib import Path
+
+    from rrlint.corpus import read_jsonl
+    from rrlint.eval_lint import judgement_summary
+
+    root = Path(__file__).resolve().parent.parent
+    s = judgement_summary(read_jsonl(root / "eval" / "false-alarms" / "sample.jsonl"))
+    assert (s["real"], s["false_alarm"], s["unclear"], s["unjudged"]) == (38, 10, 2, 0)
+    assert (s["precision_numerator"], s["precision_denominator"]) == (38, 48)
+
+
+def test_judgement_summary_without_judgements():
+    from rrlint.eval_lint import format_judgements, judgement_summary
+
+    s = judgement_summary([{"judgement": None}, {"judgement": None}])
+    assert s["unjudged"] == 2 and s["precision"] is None
+    assert "no finding judged" in format_judgements(s, "x.jsonl")[-1]
+
