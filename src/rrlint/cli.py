@@ -52,13 +52,14 @@ def cmd_corpus_fetch(args: argparse.Namespace) -> int:
     data = Path(args.data)
     fetcher = Fetcher(Path(args.cache), min_interval=args.interval)
     targets: list[tuple[str, str, int]] = []
+    recorded: dict[tuple[str, str, int], list[dict]] = {}
     if args.recorded:
-        seen = set()
         for d in corpus.read_jsonl(data / "documents.jsonl"):
             key = (d["org"], d["kind"], d["filing_id"])
-            if key not in seen:
-                seen.add(key)
+            if key not in recorded:
+                recorded[key] = []
                 targets.append(key)
+            recorded[key].append(d)
     elif args.ids:
         for spec in args.ids:
             org, kind, filing_id = spec.split(":")
@@ -69,15 +70,30 @@ def cmd_corpus_fetch(args: argparse.Namespace) -> int:
             org, kind = key.split("-")
             targets.extend((org, kind, i) for i in ids)
     path = data / "documents.jsonl"
+    failed = 0
+    problems: list[str] = []
     for n, (org, kind, filing_id) in enumerate(targets, 1):
         try:
             records = corpus.fetch_filing(fetcher, kind, org, filing_id)
         except OSError as exc:  # network errors: report and continue
             _log(f"{org} {kind} {filing_id}: failed ({exc})")
+            failed += 1
             continue
+        if args.recorded:
+            records, found = corpus.check_recorded(records, recorded[(org, kind, filing_id)])
+            for problem in found:
+                _log(f"{org} {kind} {filing_id}: {problem}")
+            problems.extend(found)
         corpus.merge_documents(path, records)
         if n % 10 == 0 or n == len(targets):
             _log(f"{n}/{len(targets)} filings; network requests {fetcher.network_requests}")
+    if args.recorded and (failed or problems):
+        _log(
+            f"error: {len(problems)} documents differ from {path} and {failed} filings "
+            f"could not be fetched; mismatched rows were left as committed. A changed file "
+            f"stays in {fetcher.cache_dir}; delete it there to download it again."
+        )
+        return 1
     return 0
 
 
@@ -495,7 +511,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = corpus_sub.add_parser("fetch", parents=[common], help="download sampled documents")
     p.add_argument("--ids", nargs="*", help="ORG:KIND:ID instead of the sample")
-    p.add_argument("--recorded", action="store_true", help="every filing in data/documents.jsonl")
+    p.add_argument(
+        "--recorded",
+        action="store_true",
+        help="every filing in data/documents.jsonl, checked against its SHA-256",
+    )
     p.set_defaults(func=cmd_corpus_fetch)
 
     p = corpus_sub.add_parser("stats", parents=[common], help="summarize the corpus")

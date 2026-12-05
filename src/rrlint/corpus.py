@@ -190,6 +190,32 @@ def merge_documents(path: Path, new: Iterable[DocumentRecord]) -> list[dict]:
     return rows
 
 
+def check_recorded(
+    records: Iterable[DocumentRecord], recorded: Iterable[dict]
+) -> tuple[list[DocumentRecord], list[str]]:
+    """Compare one filing's downloads with its rows in the committed ``documents.jsonl``.
+
+    Returns the records that match (or are not recorded) and one problem per
+    document whose SHA-256 differs or that the filing page no longer lists.
+    """
+    expected = {r["url"]: r["sha256"] for r in recorded}
+    ok, problems = [], []
+    seen = set()
+    for record in records:
+        seen.add(record.url)
+        want = expected.get(record.url)
+        if want is not None and record.sha256 != want:
+            problems.append(f"{record.url}: sha256 {record.sha256}, documents.jsonl has {want}")
+        else:
+            ok.append(record)
+    problems.extend(
+        f"{url}: in documents.jsonl but not on the filing page"
+        for url in expected
+        if url not in seen
+    )
+    return ok, problems
+
+
 def cached_text(fetcher: Fetcher, url: str) -> str:
     """Text of a downloaded PDF, extracted once and kept next to it in the cache."""
     from rrlint.pdf import pdf_text
