@@ -276,7 +276,7 @@ def cmd_diff(args: argparse.Namespace) -> int:
 
 def cmd_eval_synthetic(args: argparse.Namespace) -> int:
     from rrlint.corpus import cached_text, read_jsonl
-    from rrlint.eval_pairs import run
+    from rrlint.eval_pairs import run, synthetic_table
     from rrlint.http import Fetcher
 
     fetcher = Fetcher(Path(args.cache))
@@ -293,13 +293,8 @@ def cmd_eval_synthetic(args: argparse.Namespace) -> int:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1) + "\n")
-    print("| Edit | Field | Pairs | Field reported | Only that field |")
-    print("| --- | --- | --- | --- | --- |")
-    for name, s in result["perturbations"].items():
-        print(
-            f"| {name} | {s.get('field', '')} | {s['applied']} | {s['detection_rate']:.0%} | "
-            f"{s['exact_rate']:.0%} |"
-        )
+    for line in synthetic_table(result):
+        print(line)
     return 0
 
 

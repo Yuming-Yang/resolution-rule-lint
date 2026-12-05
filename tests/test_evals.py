@@ -64,3 +64,15 @@ def test_judgement_summary_without_judgements():
     assert s["unjudged"] == 2 and s["precision"] is None
     assert "no finding judged" in format_judgements(s, "x.jsonl")[-1]
 
+
+def test_synthetic_table_gives_controls_their_own_column():
+    from rrlint.eval_pairs import synthetic_table
+
+    lines = synthetic_table(run({"x": RULE}))
+    header = [c.strip() for c in lines[0].strip("|").split("|")]
+    assert header[-1] == "No difference (control)"
+    rows = {
+        line.split("|")[1].strip(): [c.strip() for c in line.split("|")[1:-1]] for line in lines[2:]
+    }
+    assert rows["whitespace"][3:] == ["—", "—", "100%"]
+    assert rows["timezone"][3:] == ["100%", "100%", "—"]

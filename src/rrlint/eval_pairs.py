@@ -133,6 +133,29 @@ def run(texts: dict[str, str]) -> dict:
     return {"perturbations": summary, "errors": errors}
 
 
+def synthetic_table(result: dict) -> list[str]:
+    """Markdown table of ``run``'s output.
+
+    Field edits are scored on whether the edited field is reported; control edits
+    on whether no difference is reported, so each kind has its own column.
+    """
+
+    def pct(rate: float | None) -> str:
+        return "n/a" if rate is None else f"{rate:.0%}"
+
+    lines = [
+        "| Edit | Field | Pairs | Field reported | Only that field | No difference (control) |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for name, s in result["perturbations"].items():
+        if s.get("field") == "(none)":
+            cells = ["—", "—", pct(s["detection_rate"])]
+        else:
+            cells = [pct(s["detection_rate"]), pct(s["exact_rate"]), "—"]
+        lines.append(f"| {name} | {s.get('field', '')} | {s['applied']} | {' | '.join(cells)} |")
+    return lines
+
+
 PAIR_FIELDS = (
     "source_primary",
     "trigger_basis",
