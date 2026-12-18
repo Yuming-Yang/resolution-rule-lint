@@ -26,6 +26,7 @@ code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-
 section { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 14px 0; }
 .banner { background: var(--unk-bg); border-color: var(--unk); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.two > *, .controls > * { min-width: 0; overflow-wrap: anywhere; }
 .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 20px; }
 .control label, .control legend { font-weight: 600; display: block; padding: 0; }
 .control output { display: block; font-variant-numeric: tabular-nums; }
