@@ -18,15 +18,26 @@ def _log(message: str) -> None:
 
 def cmd_corpus_index(args: argparse.Namespace) -> int:
     from rrlint import corpus
-    from rrlint.http import Fetcher
+    from rrlint.http import Fetcher, FetchError
 
     fetcher = Fetcher(Path(args.cache), min_interval=args.interval)
+    # Read every listing before writing any index, so a failed run leaves data/ as it was.
+    indexes = []
     for org in args.org:
         for kind in args.kind:
-            rows = corpus.build_index(fetcher, org, kind, log=_log)
-            path = corpus.index_path(org, kind, Path(args.data))
-            corpus.write_jsonl(path, (r.to_dict() for r in rows))
-            _log(f"wrote {len(rows)} rows to {path}")
+            try:
+                rows = corpus.build_index(fetcher, org, kind, log=_log)
+            except FetchError as exc:
+                _log(
+                    f"error: could not read the CFTC {org} {kind} listing at {exc.url} ({exc}). "
+                    "`rrlint corpus index` needs network access to www.cftc.gov; "
+                    "no index file was written."
+                )
+                return 1
+            indexes.append((corpus.index_path(org, kind, Path(args.data)), rows))
+    for path, rows in indexes:
+        corpus.write_jsonl(path, (r.to_dict() for r in rows))
+        _log(f"wrote {len(rows)} rows to {path}")
     _log(f"network requests: {fetcher.network_requests}")
     return 0
 

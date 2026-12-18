@@ -20,6 +20,14 @@ DEFAULT_CACHE = Path(os.environ.get("RRLINT_CACHE_DIR", "cache"))
 Transport = Callable[[str], bytes]
 
 
+class FetchError(OSError):
+    """A request that had to reach the network failed there (URLError, timeout, refusal)."""
+
+    def __init__(self, url: str, cause: OSError) -> None:
+        super().__init__(str(cause))
+        self.url = url
+
+
 def _urlopen(url: str) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=60) as response:
@@ -60,7 +68,10 @@ class Fetcher:
             wait = self.min_interval - (self.clock() - self._last)
             if wait > 0:
                 self.sleep(wait)
-        body = self.transport(url)
+        try:
+            body = self.transport(url)
+        except OSError as exc:
+            raise FetchError(url, exc) from exc
         self._last = self.clock()
         self.network_requests += 1
         path.parent.mkdir(parents=True, exist_ok=True)
