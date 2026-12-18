@@ -18,6 +18,7 @@ build = importlib.util.module_from_spec(_spec)
 sys.modules[_spec.name] = build
 _spec.loader.exec_module(build)
 
+PROTOCOL = Path(__file__).parent.parent / "docs" / "reader-trial-protocol.md"
 TEMPLATE = (DEMO / "template.html").read_text()
 
 TEXT_A = (DEMO / "first-release.txt").read_text()
@@ -203,6 +204,56 @@ def test_committed_page_is_current_and_self_contained(tmp_path):
     assert not re.search(r"\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage", html)
     blob = re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S)
     assert json.loads(blob.group(1))["assumptions"]
+
+
+def _visible_labels() -> set[str]:
+    """Control labels and section headings as written in the template."""
+    found = re.findall(r"<label\b[^>]*>(.*?)</label>|<h2\b[^>]*>(.*?)</h2>", TEMPLATE, re.S)
+    return {a or b for a, b in found}
+
+
+def _protocol_steps() -> dict[str, str]:
+    rows = re.findall(r"^\| (2\.\d+) \| (.*?) \|", PROTOCOL.read_text(), re.M)
+    return dict(rows)
+
+
+def test_protocol_steps_name_controls_and_sections_as_the_template_does():
+    labels = _visible_labels()
+    steps = _protocol_steps()
+    assert list(steps) == [f"2.{n}" for n in range(1, 9)]
+    quoted = {step: re.findall(r'"([^"]+)"', task) for step, task in steps.items()}
+    for step, names in quoted.items():
+        for name in names:
+            assert name in labels, f"step {step} names {name!r}, which the page does not show"
+    assert quoted == {
+        "2.1": ["Outcomes"],
+        "2.2": ["Event stream and selected observations"],
+        "2.3": ["Revision published"],
+        "2.4": ["Revised value"],
+        "2.5": ["Cutoff (expiration)"],
+        "2.6": ["Source named on the records"],
+        "2.7": ["Time zone on the revision"],
+        "2.8": [],
+    }
+
+
+def test_protocol_names_every_control_on_the_page():
+    controls = set(re.findall(r"<label\b[^>]*>(.*?)</label>", TEMPLATE))
+    assert len(controls) == 5
+    tasks = " ".join(_protocol_steps().values())
+    for control in controls:
+        assert f'"{control}"' in tasks
+
+
+def test_protocol_uses_the_words_the_page_uses():
+    text = PROTOCOL.read_text()
+    # The page says "strike" and "cutoff"; the outcome the protocol codes as U1 is "Unknown".
+    assert "threshold" not in text
+    assert "Strike:" in TEMPLATE and "Cutoff" in TEMPLATE
+    assert '"Unknown"' in text
+    assert "Unknown" in {r["b"]["outcome"] for r in build.payload()["results"]}
+    for name in ("first-release.txt", "latest-before-expiry.txt", "index.html"):
+        assert name in text and (DEMO / name).is_file()
 
 
 def test_every_control_has_a_label_and_every_section_a_heading():
