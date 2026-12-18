@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from rrlint.cftc import ORGS
-from rrlint.corpus import cached_text, load_index, read_jsonl
+from rrlint.corpus import cached_text, load_index, local_pdf, read_jsonl
 from rrlint.diff import diff_specs
 from rrlint.extract import extract
 from rrlint.http import Fetcher
@@ -68,7 +68,7 @@ def amendments(data: Path, cache: Path) -> dict:
     for (org, filing_id), roles in sorted(by_filing.items()):
         if "redline" not in roles:
             continue
-        segments = redline(fetcher.path_for(roles["redline"]))
+        segments = redline(local_pdf(fetcher, roles["redline"]))
         old, new = versions(segments)
         result = diff_specs(extract(old), extract(new), old, new)
         fields = [d.field for d in result.differences]

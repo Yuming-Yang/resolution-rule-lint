@@ -113,7 +113,7 @@ def cmd_corpus_redlines(args: argparse.Namespace) -> int:
     """Check each downloaded redline against the clean terms filed with it."""
     from collections import defaultdict
 
-    from rrlint.corpus import cached_text, read_jsonl
+    from rrlint.corpus import cached_text, local_pdf, read_jsonl
     from rrlint.http import Fetcher
     from rrlint.pdf import check_redline, redline
 
@@ -127,7 +127,7 @@ def cmd_corpus_redlines(args: argparse.Namespace) -> int:
         if "redline" not in roles or "terms" not in roles:
             continue
         clean = cached_text(fetcher, roles["terms"])
-        segments = redline(fetcher.path_for(roles["redline"]))
+        segments = redline(local_pdf(fetcher, roles["redline"]))
         check = check_redline(segments, clean)
         results.append(
             {
@@ -625,4 +625,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command is None:
         parser.print_help()
         return 0
-    return args.func(args)
+    from rrlint.corpus import MissingCacheError
+
+    try:
+        return args.func(args)
+    except MissingCacheError as exc:
+        _log(f"error: {exc}")
+        return 1

@@ -149,9 +149,34 @@ class DocumentRecord:
     size: int
 
 
+class MissingCacheError(RuntimeError):
+    """A filing document is not in the local cache and could not be downloaded."""
+
+    def __init__(self, url: str, cache_dir: Path, cause: BaseException | None = None) -> None:
+        self.url = url
+        self.cache_dir = cache_dir
+        reason = f" and could not be downloaded ({cause})" if cause else ""
+        super().__init__(
+            f"the local CFTC cache ({cache_dir}) has no copy of {url}{reason}. "
+            "Run `rrlint corpus fetch --recorded` first: it downloads every filing in "
+            "data/documents.jsonl (about 880 requests, at least 30 minutes)."
+        )
+
+
+def local_pdf(fetcher: Fetcher, url: str) -> Path:
+    """Path of a document that must already be in the cache."""
+    if not fetcher.is_cached(url):
+        raise MissingCacheError(url, fetcher.cache_dir)
+    return fetcher.path_for(url)
+
+
 def cached_pdf(fetcher: Fetcher, url: str) -> Path:
     """Path of a document in the cache (downloading it if needed)."""
-    fetcher.get(url)
+    if not fetcher.is_cached(url):
+        try:
+            fetcher.get(url)
+        except OSError as exc:  # URLError, timeouts, refused connections
+            raise MissingCacheError(url, fetcher.cache_dir, exc) from exc
     return fetcher.path_for(url)
 
 
