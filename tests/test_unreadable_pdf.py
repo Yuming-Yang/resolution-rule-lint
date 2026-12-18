@@ -9,6 +9,7 @@ import zlib
 from pathlib import Path
 
 import pytest
+from pypdf.errors import LimitReachedError, ParseError
 from test_missing_cache import COMMANDS, commands
 
 from rrlint import pdf
@@ -125,6 +126,17 @@ def test_damaged_pdf_raises_unreadable_pdf_error(kind, read, tmp_path):
     assert str(caught.value).startswith(f"{path} is not a readable PDF (")
     assert "\n" not in str(caught.value)
     assert caught.value.__cause__ is not None
+
+
+@pytest.mark.parametrize("error", [LimitReachedError("too many objects"), ParseError("bad token")])
+def test_any_pypdf_parse_error_is_reported_as_unreadable(error, tmp_path, monkeypatch):
+    def reject(path):
+        raise error
+
+    monkeypatch.setattr(pdf, "PdfReader", reject)
+    with pytest.raises(UnreadablePdfError) as caught:
+        pdf.pdf_text(tmp_path / "damaged.pdf")
+    assert caught.value.__cause__ is error
 
 
 def test_cached_text_leaves_no_text_file_for_a_damaged_pdf(tmp_path, no_network):

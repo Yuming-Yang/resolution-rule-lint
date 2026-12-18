@@ -19,7 +19,7 @@ from typing import Literal
 import pdfplumber
 from pdfplumber.utils.exceptions import MalformedPDFException, PdfminerException
 from pypdf import PdfReader
-from pypdf.errors import ParseError, PdfReadError
+from pypdf.errors import PyPdfError
 
 from rrlint.corpus import UnreadablePdfError
 
@@ -40,7 +40,7 @@ def pdf_text(path: Path) -> str:
     try:
         reader = PdfReader(path)
         return "\n\f\n".join(page.extract_text() or "" for page in reader.pages)
-    except (PdfReadError, ParseError) as exc:
+    except PyPdfError as exc:
         raise UnreadablePdfError(path, exc) from exc
 
 
