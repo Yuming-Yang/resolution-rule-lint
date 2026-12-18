@@ -117,7 +117,7 @@ uv run rrlint review compare eval/review/minimal-review-2026-12-05.json
 
 ### With the CFTC corpus
 
-Every other command reads filing PDFs from `cache/`, which is not in the repository (D1). Fetch them once:
+The commands below read filing PDFs from `cache/`, which is not in the repository (D1). Fetch them once:
 
 ```bash
 uv run rrlint corpus fetch --recorded   # every filing in data/documents.jsonl, checked against its SHA-256
@@ -138,7 +138,7 @@ uv run rrlint eval synthetic
 uv run rrlint report
 ```
 
-These rewrite the files in `results/`, `data/document-text.jsonl` and `docs/report.*`. If a document is not in `cache/`, a command tries to download that one document; when that fails, for example with no network, it stops with exit status 1 and a message naming `rrlint corpus fetch --recorded`.
+These rewrite the files in `results/`, `data/document-text.jsonl` and `docs/report.*`. If a document is not in `cache/`, these commands try to download that one document (redline PDFs are read from the cache only); when it is still missing, for example with no network, they stop with exit status 1 and a message naming `rrlint corpus fetch --recorded`. `rrlint corpus index`, which re-reads the CFTC listing pages, is not covered by this check.
 
 A first full reproduction sends about 880 requests (426 filing pages and 454 documents). Requests are spaced two seconds apart, so it takes at least 30 minutes; one run took 36. Responses are cached in `cache/`, so a second run sends none. `--recorded` exits with status 1 if a downloaded document's SHA-256 differs from the one in `data/documents.jsonl`, or a recorded document is no longer listed; the committed row is kept. `rrlint corpus index` and `rrlint corpus sample` rebuild the listing index and the sample from scratch; new filings arrive daily, so a fresh index will differ from the committed one. The corpus is described in [docs/corpus.md](docs/corpus.md); scope, labels and decisions in [SPEC.md](SPEC.md), [eval/gold/GUIDELINES.md](eval/gold/GUIDELINES.md) and [DECISIONS.md](DECISIONS.md); dispute cases and their sources in [docs/dispute-cases.md](docs/dispute-cases.md) and `eval/disputes/cases.jsonl`.
 
