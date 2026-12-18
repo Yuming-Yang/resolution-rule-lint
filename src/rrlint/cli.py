@@ -636,10 +636,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command is None:
         parser.print_help()
         return 0
-    from rrlint.corpus import MissingCacheError
+    from rrlint.corpus import MissingCacheError, UnreadablePdfError
 
     try:
         return args.func(args)
     except MissingCacheError as exc:
         _log(f"error: {exc}")
+        return 1
+    except UnreadablePdfError as exc:
+        advice = ""
+        cache = getattr(args, "cache", None)
+        if cache and exc.path.resolve().is_relative_to(Path(cache).resolve()):
+            advice = (
+                " It is in the download cache: delete it and run "
+                "`rrlint corpus fetch --recorded` to download it again."
+            )
+        _log(f"error: {exc}{advice}")
         return 1

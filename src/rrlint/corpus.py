@@ -163,6 +163,17 @@ class MissingCacheError(RuntimeError):
         )
 
 
+class UnreadablePdfError(RuntimeError):
+    """A PDF on disk that the PDF libraries reject: empty, truncated or not a PDF at all."""
+
+    def __init__(self, path: Path, cause: BaseException) -> None:
+        self.path = Path(path)
+        # pdfplumber wraps the pdfminer error it caught; name that one.
+        inner = cause.args[0] if cause.args and isinstance(cause.args[0], BaseException) else cause
+        detail = " ".join(f"{type(inner).__name__}: {inner}".split())
+        super().__init__(f"{path} is not a readable PDF ({detail}).")
+
+
 def local_pdf(fetcher: Fetcher, url: str) -> Path:
     """Path of a document that must already be in the cache."""
     if not fetcher.is_cached(url):
