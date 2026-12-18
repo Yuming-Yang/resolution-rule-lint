@@ -39,7 +39,7 @@ The author accepted the SPEC and every proposal in its Decisions table as writte
 - **Labels changed while labelling.** Fallback sources and source order became separate fields; window inclusivity became stated / not stated; `unzoned_time` was added. "Revisions after expiration are ignored" and "corrections within a window count" turned out to be the same rule in these filings and were merged into `latest_before_expiration`.
 - **Six dev labels corrected.** Where the extractor disagreed with a dev label, the text was read again; six labels were wrong and were fixed. Test labels have not been adjudicated against the extractor, on purpose.
 - **Dev labels from an evidence view, test labels from the full text.** For speed, dev labels were drafted from sentences containing resolution keywords. That could make dev labels agree with a keyword extractor, so test labels were drafted from the full terms (the first 4,000–6,000 characters read in full, the rest searched by clause type).
-- **Result.** Dev 97.4%, test 87.6% (pending review). No rule was changed after the test score was seen.
+- **Result.** Dev 97.4%, test 88.0% (pending review). No rule was changed after the test score was seen.
 
 ## 2026-11-26: M3 lint, diff and their evaluations
 
