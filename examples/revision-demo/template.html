@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rrlint demo: first release vs latest before expiry</title>
+<style>
+:root { --line: #d0d7de; --muted: #57606a; --bg: #f6f8fa; --page: #fff; --text: #1f2328; --accent: #0969da;
+  --yes: #1a7f37; --yes-bg: #dafbe1; --no: #cf222e; --no-bg: #ffebe9; --unk: #7d4e00; --unk-bg: #fff8c5;
+  --mark: #fff1a8; --mark-on: #ffd33d; }
+@media (prefers-color-scheme: dark) {
+  :root { --line: #3d444d; --muted: #9198a1; --bg: #151b23; --page: #0d1117; --text: #f0f6fc; --accent: #4493f8;
+    --yes: #3fb950; --yes-bg: #12261e; --no: #ff7b72; --no-bg: #2d1416; --unk: #e3b341; --unk-bg: #2b2206;
+    --mark: #4d3d00; --mark-on: #7a6100; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: var(--page); }
+main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 60px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+h3 { font-size: 14px; margin: 0 0 6px; }
+p { margin: 0 0 8px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+section { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 14px 0; }
+.banner { background: var(--unk-bg); border-color: var(--unk); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 20px; }
+.control label, .control legend { font-weight: 600; display: block; padding: 0; }
+.control output { display: block; font-variant-numeric: tabular-nums; }
+.control input[type=range] { width: 100%; margin: 4px 0; accent-color: var(--accent); }
+.control select { width: 100%; }
+button, select, input { font: inherit; color: inherit; }
+button, select { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 4px 10px; min-height: 32px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.timeline { position: relative; height: 92px; margin: 14px 8px 4px; }
+.timeline .axis { position: absolute; left: 0; right: 0; top: 46px; border-top: 2px solid var(--line); }
+.timeline .tick { position: absolute; top: 0; height: 92px; transform: translateX(-50%); text-align: center; white-space: nowrap; font-size: 12px; }
+.timeline .tick::before { content: ""; position: absolute; left: 50%; top: 38px; width: 2px; height: 18px; background: currentColor; transform: translateX(-50%); }
+.timeline .tick.cutoff::before { top: 22px; height: 50px; border-left: 2px dashed currentColor; background: none; width: 0; }
+.timeline .tick.below span { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); }
+.timeline .tick.cutoff { color: var(--accent); font-weight: 600; }
+.timeline .range { position: absolute; top: 42px; height: 10px; background: var(--unk-bg); border: 1px solid var(--unk); border-radius: 5px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { border: 1px solid var(--line); padding: 5px 8px; vertical-align: top; text-align: left; }
+thead th, tbody th { background: var(--bg); }
+.scroll { overflow-x: auto; }
+.scroll table { min-width: 520px; }
+.pill { display: inline-block; border: 1px solid currentColor; border-radius: 999px; padding: 0 9px; font-weight: 600; white-space: nowrap; }
+.Yes, .selected, .agree { color: var(--yes); background: var(--yes-bg); }
+.No, .diverge { color: var(--no); background: var(--no-bg); }
+.Unknown, .candidate, .unknown { color: var(--unk); background: var(--unk-bg); }
+.pill.not { color: var(--muted); }
+.outcome { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.outcome .pill { font-size: 18px; padding: 1px 14px; }
+#verdict { margin-top: 12px; border-radius: 8px; padding: 10px 12px; border: 1px solid currentColor; }
+#verdict p { color: var(--text); margin: 4px 0 0; }
+pre.terms { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 10px; padding: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
+mark { background: var(--mark); color: inherit; border-radius: 2px; }
+mark.on { background: var(--mark-on); outline: 1px solid var(--unk); }
+tr.on > * { background: var(--mark); }
+tbody tr[tabindex] { cursor: pointer; }
+details summary { cursor: pointer; font-weight: 600; }
+details pre { overflow: auto; font-size: 12px; background: var(--bg); padding: 10px; border-radius: 6px; border: 1px solid var(--line); }
+ol { margin: 0; padding-left: 20px; }
+li { margin-bottom: 4px; }
+@media (max-width: 760px) {
+  .two, .controls { grid-template-columns: 1fr; }
+  .timeline .tick { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>First release vs latest before expiry</h1>
+  <p class="muted">Two synthetic contracts ask whether an index is above <span data-strike></span>. They differ in one clause.
+  Move the revision and the cutoff to see which figure each contract selects and whether they settle differently.</p>
+</header>
+<noscript><section class="banner">This page needs JavaScript to respond to the controls. Nothing is loaded from the network.</section></noscript>
+
+<section class="banner" aria-labelledby="h-synth">
+  <h2 id="h-synth">Synthetic data</h2>
+  <p class="small">Every term, name, figure and timestamp on this page is invented. See the <a href="#h-assume">assumptions</a>.</p>
+</section>
+
+<section aria-labelledby="h-scenario">
+  <h2 id="h-scenario">Scenario</h2>
+  <div class="presets" role="group" aria-label="Preset scenarios" id="presets"></div>
+  <div class="controls">
+    <div class="control">
+      <label for="c-time">Revision published</label>
+      <input type="range" id="c-time" min="0" step="1">
+      <output for="c-time" id="o-time"></output>
+    </div>
+    <div class="control">
+      <label for="c-value">Revised value</label>
+      <input type="range" id="c-value" min="0" step="1">
+      <output for="c-value" id="o-value"></output>
+    </div>
+    <div class="control">
+      <label for="c-cutoff">Cutoff (expiration)</label>
+      <input type="range" id="c-cutoff" min="0" step="1">
+      <output for="c-cutoff" id="o-cutoff"></output>
+    </div>
+    <div class="control">
+      <label for="c-source">Source named on the records</label>
+      <select id="c-source"></select>
+    </div>
+    <div class="control">
+      <label for="c-zone">Time zone on the revision</label>
+      <select id="c-zone"></select>
+    </div>
+    <div class="control">
+      <span class="muted small">First release: <span id="first-text"></span>. Strike: above <span data-strike></span> (strict).</span>
+    </div>
+  </div>
+  <div class="timeline" id="timeline" role="img"></div>
+</section>
+
+<section aria-labelledby="h-stream">
+  <h2 id="h-stream">Event stream and selected observations</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th scope="col">Record</th><th scope="col">Published</th><th scope="col">Source</th><th scope="col">Value</th>
+      <th scope="col">A: first release</th><th scope="col">B: latest before expiry</th></tr></thead>
+    <tbody id="stream"></tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="h-outcomes">
+  <h2 id="h-outcomes">Outcomes</h2>
+  <div aria-live="polite" aria-atomic="true">
+    <div class="two" id="outcomes"></div>
+    <div id="verdict"></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-terms">
+  <h2 id="h-terms">Terms and evidence spans</h2>
+  <p class="muted small">Field values, pattern IDs and highlighted spans are the output of <code>rrlint.extract.extract</code> on each text.
+  Select a field row to highlight its span.</p>
+  <div class="two" id="terms"></div>
+</section>
+
+<section aria-labelledby="h-diff">
+  <h2 id="h-diff">What rrlint diff reports</h2>
+  <div id="diff"></div>
+  <details>
+    <summary>Raw output</summary>
+    <p class="small"><code id="diff-command"></code></p>
+    <pre id="diff-raw" tabindex="0"></pre>
+  </details>
+</section>
+
+<section aria-labelledby="h-assume">
+  <h2 id="h-assume">Assumptions</h2>
+  <ol id="assumptions" class="small"></ol>
+</section>
+</main>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const C = D.controls;
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs = {}, ...children) => {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v; else node.setAttribute(k, v);
+  }
+  node.append(...children);
+  return node;
+};
+const sizes = [C.hours.length, C.values.length, C.cutoff_hours.length, C.sources.length, C.zones.length];
+const inputs = [$("c-time"), $("c-value"), $("c-cutoff"), $("c-source"), $("c-zone")];
+
+function lookup(state) {
+  let i = 0;
+  state.forEach((v, k) => { i = i * sizes[k] + v; });
+  return D.results[D.index[i]];
+}
+
+function state() { return inputs.map((n) => Number(n.value)); }
+
+function setState(values) {
+  values.forEach((v, k) => { inputs[k].value = v; });
+  render();
+}
+
+function pill(text, cls) { return el("span", { class: "pill " + cls }, text); }
+
+function renderTimeline(s) {
+  const tl = $("timeline");
+  const lo = D.first.hours - 6;
+  const hi = C.hours[C.hours.length - 1] + D.zone_range[1] + 6;
+  const x = (h) => ((h - lo) / (hi - lo)) * 100 + "%";
+  const rev = C.hours[s[0]], cut = C.cutoff_hours[s[2]], zoned = C.zones[s[4]].key === "utc";
+  tl.replaceChildren(el("div", { class: "axis" }));
+  if (!zoned) {
+    const range = el("div", { class: "range" });
+    range.style.left = x(rev + D.zone_range[0]);
+    range.style.width = ((D.zone_range[1] - D.zone_range[0]) / (hi - lo)) * 100 + "%";
+    tl.append(range);
+  }
+  const tick = (h, label, cls) => {
+    const t = el("div", { class: "tick " + cls }, el("span", {}, label));
+    t.style.left = x(h);
+    tl.append(t);
+  };
+  tick(D.first.hours, "First " + D.first.value, "");
+  tick(rev, "Revision " + C.values[s[1]], "below");
+  tick(cut, "Cutoff", "cutoff");
+  tl.setAttribute("aria-label", "Timeline. First release " + D.first.value + " at " + D.first.when +
+    ". Revision " + C.values[s[1]] + " at " + (zoned ? C.when[s[0]] : C.when_unzoned[s[0]] + ", no time zone") +
+    ". Cutoff at " + C.cutoff_when[s[2]] + ".");
+}
+
+function render() {
+  const s = state();
+  const r = lookup(s);
+  const zoned = C.zones[s[4]].key === "utc";
+  const revWhen = zoned ? C.when[s[0]] : C.when_unzoned[s[0]] + " (no zone)";
+  $("o-time").textContent = revWhen;
+  $("o-value").textContent = C.values[s[1]];
+  $("o-cutoff").textContent = C.cutoff_when[s[2]];
+  inputs[0].setAttribute("aria-valuetext", revWhen);
+  inputs[1].setAttribute("aria-valuetext", C.values[s[1]]);
+  inputs[2].setAttribute("aria-valuetext", C.cutoff_when[s[2]]);
+  document.querySelectorAll("#presets button").forEach((b, i) => {
+    b.setAttribute("aria-pressed", String(D.presets[i].state.every((v, k) => v === s[k])));
+  });
+  renderTimeline(s);
+
+  const mode = C.sources[s[3]].key;
+  const rows = [
+    ["first", "First release", D.first.when, mode === "none" ? null : D.source, D.first.value],
+    ["revision", "Revision", revWhen, mode === "all" ? D.source : null, C.values[s[1]]],
+  ];
+  $("stream").replaceChildren(...rows.map(([id, label, when, source, value]) => {
+    const cell = (side) => {
+      const [status, note] = side.records[id];
+      return el("td", {}, pill(status, status === "not used" ? "not" : status),
+        note ? el("div", { class: "small muted" }, note) : "");
+    };
+    return el("tr", {}, el("th", { scope: "row" }, label), el("td", {}, when),
+      el("td", {}, source || el("em", {}, "not named")), el("td", {}, value), cell(r.a), cell(r.b));
+  }));
+
+  $("outcomes").replaceChildren(...D.contracts.map((c) => {
+    const side = r[c.key.toLowerCase()];
+    return el("div", { class: "outcome" },
+      el("h3", {}, c.key + ": " + c.name),
+      el("p", {}, pill(side.outcome, side.outcome)),
+      el("p", { class: "small" }, side.reason));
+  }));
+  const titles = { diverge: "The contracts settle differently", agree: "The contracts settle the same way",
+    unknown: "Cannot tell whether the contracts split" };
+  const v = $("verdict");
+  v.className = r.relation;
+  v.replaceChildren(el("strong", {}, titles[r.relation]), el("p", { class: "small" }, r.why));
+}
+
+function highlight(key, field, on) {
+  document.querySelectorAll('[data-c="' + key + '"]').forEach((n) => {
+    n.classList.toggle("on", on && n.dataset.f.split(" ").includes(field));
+  });
+}
+
+function renderTerms() {
+  $("terms").replaceChildren(...D.contracts.map((c) => {
+    const pre = el("pre", { class: "terms", tabindex: "0", "aria-label": "Terms of contract " + c.key });
+    c.segments.forEach((seg) => {
+      pre.append(seg.fields.length
+        ? el("mark", { "data-c": c.key, "data-f": seg.fields.join(" "), title: seg.fields.join(", ") }, seg.text)
+        : seg.text);
+    });
+    const body = el("tbody");
+    c.fields.forEach((f) => {
+      const tr = el("tr", { "data-c": c.key, "data-f": f.name, tabindex: "0" },
+        el("th", { scope: "row", class: "mono" }, f.name), el("td", {}, f.value),
+        el("td", { class: "mono" }, f.pattern), el("td", {}, f.quote ? "\u201c" + f.quote + "\u201d" : "\u2014"));
+      const on = () => highlight(c.key, f.name, true);
+      const off = () => highlight(c.key, f.name, false);
+      tr.addEventListener("mouseenter", on); tr.addEventListener("mouseleave", off);
+      tr.addEventListener("focus", on); tr.addEventListener("blur", off);
+      tr.addEventListener("click", on);
+      body.append(tr);
+    });
+    const table = el("table", {}, el("thead", {}, el("tr", {},
+      ...["Field", "Value", "Pattern", "Evidence"].map((h) => el("th", { scope: "col" }, h)))), body);
+    return el("div", {}, el("h3", {}, c.key + ": " + c.name + " "),
+      el("p", { class: "small muted mono" }, "examples/revision-demo/" + c.file), pre, el("div", { class: "scroll" }, table));
+  }));
+}
+
+function renderDiff() {
+  const box = $("diff");
+  box.append(el("p", {}, "Verdict: ", el("strong", {}, D.diff.verdict.replaceAll("_", " "))));
+  D.diff.differences.forEach((d) => {
+    box.append(el("p", {}, el("code", {}, d.field), ": A = ", el("strong", {}, d.a), ", B = ", el("strong", {}, d.b)),
+      el("p", { class: "small muted" }, "Scenario from rrlint: " + d.scenario));
+  });
+  if (D.diff.undetermined.length) {
+    box.append(el("p", { class: "small" }, "Not extracted on one side: " + D.diff.undetermined.join(", ")));
+  }
+  $("diff-command").textContent = D.diff_command;
+  $("diff-raw").textContent = JSON.stringify(D.diff, null, 1);
+}
+
+function init() {
+  document.querySelectorAll("[data-strike]").forEach((n) => { n.textContent = D.strike; });
+  $("first-text").textContent = D.first.value + ", published " + D.first.when;
+  inputs.slice(0, 3).forEach((n, k) => { n.max = sizes[k] - 1; });
+  C.sources.forEach((o, i) => $("c-source").append(el("option", { value: i }, o.label)));
+  C.zones.forEach((o, i) => $("c-zone").append(el("option", { value: i }, o.label)));
+  D.presets.forEach((p) => {
+    const b = el("button", { type: "button" }, p.label);
+    b.addEventListener("click", () => setState(p.state));
+    $("presets").append(b);
+  });
+  inputs.forEach((n) => { n.addEventListener("input", render); n.addEventListener("change", render); });
+  D.assumptions.forEach((a) => $("assumptions").append(el("li", {}, a)));
+  renderTerms();
+  renderDiff();
+  setState(D.presets[0].state);
+}
+init();
+</script>
+</body>
+</html>
