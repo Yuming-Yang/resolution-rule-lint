@@ -18,15 +18,26 @@ def _log(message: str) -> None:
 
 def cmd_corpus_index(args: argparse.Namespace) -> int:
     from rrlint import corpus
-    from rrlint.http import Fetcher
+    from rrlint.http import Fetcher, FetchError
 
     fetcher = Fetcher(Path(args.cache), min_interval=args.interval)
+    # Read every listing before writing any index, so a failed run leaves data/ as it was.
+    indexes = []
     for org in args.org:
         for kind in args.kind:
-            rows = corpus.build_index(fetcher, org, kind, log=_log)
-            path = corpus.index_path(org, kind, Path(args.data))
-            corpus.write_jsonl(path, (r.to_dict() for r in rows))
-            _log(f"wrote {len(rows)} rows to {path}")
+            try:
+                rows = corpus.build_index(fetcher, org, kind, log=_log)
+            except FetchError as exc:
+                _log(
+                    f"error: could not read the CFTC {org} {kind} listing at {exc.url} ({exc}). "
+                    "`rrlint corpus index` needs network access to www.cftc.gov; "
+                    "no index file was written."
+                )
+                return 1
+            indexes.append((corpus.index_path(org, kind, Path(args.data)), rows))
+    for path, rows in indexes:
+        corpus.write_jsonl(path, (r.to_dict() for r in rows))
+        _log(f"wrote {len(rows)} rows to {path}")
     _log(f"network requests: {fetcher.network_requests}")
     return 0
 
@@ -625,10 +636,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command is None:
         parser.print_help()
         return 0
-    from rrlint.corpus import MissingCacheError
+    from rrlint.corpus import MissingCacheError, UnreadablePdfError
 
     try:
         return args.func(args)
     except MissingCacheError as exc:
         _log(f"error: {exc}")
+        return 1
+    except UnreadablePdfError as exc:
+        advice = ""
+        cache = getattr(args, "cache", None)
+        if cache and exc.path.resolve().is_relative_to(Path(cache).resolve()):
+            advice = (
+                " It is in the download cache: delete it and run "
+                "`rrlint corpus fetch --recorded` to download it again."
+            )
+        _log(f"error: {exc}{advice}")
         return 1

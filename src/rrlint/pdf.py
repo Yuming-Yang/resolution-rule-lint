@@ -17,7 +17,11 @@ from pathlib import Path
 from typing import Literal
 
 import pdfplumber
+from pdfplumber.utils.exceptions import MalformedPDFException, PdfminerException
 from pypdf import PdfReader
+from pypdf.errors import PyPdfError
+
+from rrlint.corpus import UnreadablePdfError
 
 Status = Literal["kept", "inserted", "deleted", "changed"]
 
@@ -33,8 +37,11 @@ def pdf_text(path: Path) -> str:
     long filings; pdfplumber is kept for redlines, which need glyph geometry.
     """
     logging.getLogger("pypdf").setLevel(logging.ERROR)
-    reader = PdfReader(path)
-    return "\n\f\n".join(page.extract_text() or "" for page in reader.pages)
+    try:
+        reader = PdfReader(path)
+        return "\n\f\n".join(page.extract_text() or "" for page in reader.pages)
+    except PyPdfError as exc:
+        raise UnreadablePdfError(path, exc) from exc
 
 
 def _rgb(color: object) -> tuple[float, float, float] | None:
@@ -131,13 +138,16 @@ def redline(path: Path) -> list[Segment]:
     redlines mark insertions by colour alone, so :func:`versions` treats it as
     new text.
     """
-    with pdfplumber.open(path) as pdf:
-        out: list[Segment] = []
-        for i, page in enumerate(pdf.pages):
-            if i:
-                out.append(Segment("\n\f\n", "kept"))
-            out.extend(_page_segments(page))
-        return out
+    try:
+        with pdfplumber.open(path) as pdf:
+            out: list[Segment] = []
+            for i, page in enumerate(pdf.pages):
+                if i:
+                    out.append(Segment("\n\f\n", "kept"))
+                out.extend(_page_segments(page))
+            return out
+    except (PdfminerException, MalformedPDFException) as exc:
+        raise UnreadablePdfError(path, exc) from exc
 
 
 def versions(segments: list[Segment]) -> tuple[str, str]:

@@ -8,6 +8,7 @@ seconds apart (DECISIONS.md, D7).
 from __future__ import annotations
 
 import hashlib
+import http.client
 import os
 import time
 import urllib.request
@@ -18,6 +19,18 @@ USER_AGENT = "rrlint/0.1 (research; +https://github.com/Yuming-Yang/resolution-r
 DEFAULT_CACHE = Path(os.environ.get("RRLINT_CACHE_DIR", "cache"))
 
 Transport = Callable[[str], bytes]
+
+
+class FetchError(OSError):
+    """A request that had to reach the network failed there.
+
+    Raised for the transport's ``OSError`` (URLError, timeout, refusal) and for
+    ``http.client.HTTPException`` (a reply that is not HTTP, or one cut short).
+    """
+
+    def __init__(self, url: str, cause: Exception) -> None:
+        super().__init__(str(cause) or type(cause).__name__)
+        self.url = url
 
 
 def _urlopen(url: str) -> bytes:
@@ -60,7 +73,10 @@ class Fetcher:
             wait = self.min_interval - (self.clock() - self._last)
             if wait > 0:
                 self.sleep(wait)
-        body = self.transport(url)
+        try:
+            body = self.transport(url)
+        except (OSError, http.client.HTTPException) as exc:
+            raise FetchError(url, exc) from exc
         self._last = self.clock()
         self.network_requests += 1
         path.parent.mkdir(parents=True, exist_ok=True)
