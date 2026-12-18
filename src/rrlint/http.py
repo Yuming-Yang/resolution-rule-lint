@@ -8,6 +8,7 @@ seconds apart (DECISIONS.md, D7).
 from __future__ import annotations
 
 import hashlib
+import http.client
 import os
 import time
 import urllib.request
@@ -21,10 +22,14 @@ Transport = Callable[[str], bytes]
 
 
 class FetchError(OSError):
-    """A request that had to reach the network failed there (URLError, timeout, refusal)."""
+    """A request that had to reach the network failed there.
 
-    def __init__(self, url: str, cause: OSError) -> None:
-        super().__init__(str(cause))
+    Raised for the transport's ``OSError`` (URLError, timeout, refusal) and for
+    ``http.client.HTTPException`` (a reply that is not HTTP, or one cut short).
+    """
+
+    def __init__(self, url: str, cause: Exception) -> None:
+        super().__init__(str(cause) or type(cause).__name__)
         self.url = url
 
 
@@ -70,7 +75,7 @@ class Fetcher:
                 self.sleep(wait)
         try:
             body = self.transport(url)
-        except OSError as exc:
+        except (OSError, http.client.HTTPException) as exc:
             raise FetchError(url, exc) from exc
         self._last = self.clock()
         self.network_requests += 1

@@ -1,5 +1,6 @@
 """`rrlint corpus index` fails cleanly when the CFTC listing cannot be reached."""
 
+import http.client
 import io
 import subprocess
 import sys
@@ -44,8 +45,10 @@ def files(root):
         urllib.error.URLError("[Errno -3] Temporary failure in name resolution"),
         ConnectionRefusedError(111, "Connection refused"),
         TimeoutError("timed out"),
+        http.client.BadStatusLine("garbage"),
+        http.client.IncompleteRead(b"half a page", 100),
     ],
-    ids=["urlerror", "refused", "timeout"],
+    ids=["urlerror", "refused", "timeout", "not http", "cut short"],
 )
 def test_fetcher_wraps_network_errors(tmp_path, error):
     def transport(url):
@@ -141,4 +144,16 @@ def test_corpus_index_entry_point_exits_1_without_a_traceback(tmp_path):
     assert run.stderr.startswith("error: could not read the CFTC KEX products listing")
     assert "Traceback" not in run.stderr
     assert run.stdout == ""
+    assert files(tmp_path) == []
+
+
+def test_corpus_index_reports_a_reply_that_is_not_http(tmp_path, monkeypatch, capsys):
+    def garbage(request, *args, **kwargs):
+        raise http.client.BadStatusLine("garbage")
+
+    monkeypatch.setattr(urllib.request, "urlopen", garbage)
+    assert main(index_args(tmp_path)) == 1
+    err = capsys.readouterr().err
+    assert err.startswith("error: could not read the CFTC KEX products listing")
+    assert "garbage" in err and "Traceback" not in err
     assert files(tmp_path) == []
