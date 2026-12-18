@@ -1,0 +1,4 @@
+Product Name: Will the Harbor Throughput Index for March be above 5?
+Payout Criterion: This contract resolves to "Yes" if the Harbor Throughput Index for March, according to the Northfield Statistics Office, is above 5. Otherwise it resolves to "No". A value equal to 5 resolves to "No". The most recent value the source shows at expiration governs. Revisions published after expiration are not considered.
+The resolution source is the Northfield Statistics Office.
+Expiration Date: 12 April 2031 at 12:00 UTC.
