@@ -18,6 +18,9 @@ build = importlib.util.module_from_spec(_spec)
 sys.modules[_spec.name] = build
 _spec.loader.exec_module(build)
 
+PROTOCOL = Path(__file__).parent.parent / "docs" / "reader-trial-protocol.md"
+TEMPLATE = (DEMO / "template.html").read_text()
+
 TEXT_A = (DEMO / "first-release.txt").read_text()
 TEXT_B = (DEMO / "latest-before-expiry.txt").read_text()
 A, B = extract(TEXT_A), extract(TEXT_B)
@@ -201,3 +204,152 @@ def test_committed_page_is_current_and_self_contained(tmp_path):
     assert not re.search(r"\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage", html)
     blob = re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S)
     assert json.loads(blob.group(1))["assumptions"]
+
+
+def _visible_labels() -> set[str]:
+    """Control labels and section headings as written in the template."""
+    found = re.findall(r"<label\b[^>]*>(.*?)</label>|<h2\b[^>]*>(.*?)</h2>", TEMPLATE, re.S)
+    return {a or b for a, b in found}
+
+
+def _protocol_steps() -> dict[str, str]:
+    rows = re.findall(r"^\| (2\.\d+) \| (.*?) \|", PROTOCOL.read_text(), re.M)
+    return dict(rows)
+
+
+def test_protocol_steps_name_controls_and_sections_as_the_template_does():
+    labels = _visible_labels()
+    steps = _protocol_steps()
+    assert list(steps) == [f"2.{n}" for n in range(1, 9)]
+    quoted = {step: re.findall(r'"([^"]+)"', task) for step, task in steps.items()}
+    for step, names in quoted.items():
+        for name in names:
+            assert name in labels, f"step {step} names {name!r}, which the page does not show"
+    assert quoted == {
+        "2.1": ["Outcomes"],
+        "2.2": ["Event stream and selected observations"],
+        "2.3": ["Revision published"],
+        "2.4": ["Revised value"],
+        "2.5": ["Cutoff (expiration)"],
+        "2.6": ["Source named on the records"],
+        "2.7": ["Time zone on the revision"],
+        "2.8": [],
+    }
+
+
+def test_protocol_names_every_control_on_the_page():
+    controls = set(re.findall(r"<label\b[^>]*>(.*?)</label>", TEMPLATE))
+    assert len(controls) == 5
+    tasks = " ".join(_protocol_steps().values())
+    for control in controls:
+        assert f'"{control}"' in tasks
+
+
+def test_protocol_uses_the_words_the_page_uses():
+    text = PROTOCOL.read_text()
+    # The page says "strike" and "cutoff"; the outcome the protocol codes as U1 is "Unknown".
+    assert "threshold" not in text
+    assert "Strike:" in TEMPLATE and "Cutoff" in TEMPLATE
+    assert '"Unknown"' in text
+    assert "Unknown" in {r["b"]["outcome"] for r in build.payload()["results"]}
+    for name in ("first-release.txt", "latest-before-expiry.txt", "index.html"):
+        assert name in text and (DEMO / name).is_file()
+
+
+def test_every_control_has_a_label_and_every_section_a_heading():
+    ids = re.findall(r'<(?:input|select)\b[^>]*\bid="([^"]+)"', TEMPLATE)
+    assert ids == ["c-time", "c-value", "c-cutoff", "c-source", "c-zone"]
+    for control in ids:
+        assert f'<label for="{control}">' in TEMPLATE
+    for control in ids[:3]:
+        assert f'<output for="{control}"' in TEMPLATE
+        # The slider position is an index; the script announces the value it stands for.
+    assert TEMPLATE.count('setAttribute("aria-valuetext"') == 3
+    sections = re.findall(r"<section\b([^>]*)>", TEMPLATE)
+    labelled = [re.search(r'aria-labelledby="([^"]+)"', attrs) for attrs in sections]
+    assert all(labelled[1:]), "only the <noscript> notice may lack a heading"
+    for match in labelled[1:]:
+        assert f'<h2 id="{match.group(1)}">' in TEMPLATE
+    assert '<html lang="en">' in TEMPLATE
+
+
+def test_regions_that_change_or_scroll_are_exposed_to_assistive_technology():
+    assert 'role="group" aria-label="Preset scenarios"' in TEMPLATE
+    assert 'setAttribute("aria-pressed"' in TEMPLATE
+    assert '<div aria-live="polite" aria-atomic="true">' in TEMPLATE
+    assert re.search(r'id="timeline" role="img" aria-label="[^"]+"', TEMPLATE)
+    assert 'tl.setAttribute("aria-label"' in TEMPLATE
+    assert '<table aria-labelledby="h-stream">' in TEMPLATE
+    # Scrolling containers and focusable text blocks need a name and a tab stop.
+    for tag in re.findall(r"<(?:div|pre)\b[^>]*\btabindex=\"0\"[^>]*>", TEMPLATE):
+        assert "aria-label" in tag, tag
+    assert TEMPLATE.count('role: "region", tabindex: "0", "aria-label":') == 1
+    assert 'el("pre", { class: "terms", tabindex: "0", "aria-label":' in TEMPLATE
+    assert 'el("table", { "aria-label":' in TEMPLATE
+    assert not re.search(r'tabindex="?[1-9-]', TEMPLATE)
+
+
+def test_keyboard_focus_stays_visible():
+    assert ":focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }" in TEMPLATE
+    assert not re.search(r"outline:\s*(none|0)\b", TEMPLATE)
+    # Field rows are reached with Tab and highlight their span on focus, not only on hover.
+    assert 'tabindex: "0" }' in TEMPLATE
+    assert 'tr.addEventListener("focus", on)' in TEMPLATE
+
+
+def _palette(block: str) -> dict[str, str]:
+    found = re.findall(r"--([a-z-]+):\s*#([0-9a-f]{6}|[0-9a-f]{3})\b", block)
+    return {k: "#" + (v if len(v) == 6 else "".join(c * 2 for c in v)) for k, v in found}
+
+
+def _luminance(colour: str) -> float:
+    channels = [int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _contrast(a: str, b: str) -> float:
+    hi, lo = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _schemes() -> dict[str, dict[str, str]]:
+    light = re.search(r"^:root \{(.*?)\}", TEMPLATE, re.S | re.M).group(1)
+    dark = re.search(
+        r"@media \(prefers-color-scheme: dark\) \{\s*:root \{(.*?)\}", TEMPLATE, re.S
+    ).group(1)
+    return {"light": _palette(light), "dark": _palette(dark)}
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_colours_meet_wcag_contrast_in_both_schemes(scheme):
+    colours = _schemes()[scheme]
+    assert set(colours) == set(_schemes()["light"])
+    text_pairs = [
+        ("text", "page"),
+        ("text", "bg"),
+        ("muted", "page"),
+        ("muted", "bg"),
+        ("accent", "page"),
+        ("yes", "yes-bg"),
+        ("no", "no-bg"),
+        ("unk", "unk-bg"),
+        ("text", "unk-bg"),
+        ("text", "mark"),
+        ("text", "mark-on"),
+    ]
+    for fg, bg in text_pairs:
+        ratio = _contrast(colours[fg], colours[bg])
+        assert ratio >= 4.5, f"{scheme}: --{fg} on --{bg} is {ratio:.2f}:1"
+    # The focus ring and control borders are drawn in the accent colour.
+    for bg in ("page", "bg"):
+        assert _contrast(colours["accent"], colours[bg]) >= 3
+
+
+def test_dark_scheme_covers_links_and_native_controls():
+    assert "color-scheme: light dark" in TEMPLATE
+    assert "a { color: var(--accent); }" in TEMPLATE
+    # Colours come from the palette only, so both schemes stay in step.
+    rules = TEMPLATE.split("</style>")[0].split("@media (prefers-color-scheme: dark)")[1]
+    rules = rules.split("}\n}", 1)[1]
+    assert not re.search(r"#[0-9a-f]{3,6}\b", rules)

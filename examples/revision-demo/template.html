@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>rrlint demo: first release vs latest before expiry</title>
 <style>
-:root { --line: #d0d7de; --muted: #57606a; --bg: #f6f8fa; --page: #fff; --text: #1f2328; --accent: #0969da;
+:root { color-scheme: light dark; --line: #d0d7de; --muted: #57606a; --bg: #f6f8fa; --page: #fff; --text: #1f2328; --accent: #0969da;
   --yes: #1a7f37; --yes-bg: #dafbe1; --no: #cf222e; --no-bg: #ffebe9; --unk: #7d4e00; --unk-bg: #fff8c5;
   --mark: #fff1a8; --mark-on: #ffd33d; }
 @media (prefers-color-scheme: dark) {
@@ -20,6 +20,7 @@ h1 { font-size: 22px; margin: 0 0 4px; }
 h2 { font-size: 16px; margin: 0 0 8px; }
 h3 { font-size: 14px; margin: 0 0 6px; }
 p { margin: 0 0 8px; }
+a { color: var(--accent); }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
@@ -38,6 +39,7 @@ button { cursor: pointer; }
 button:hover { border-color: var(--accent); }
 button[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+tr:focus-visible { outline-offset: -2px; }
 .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .timeline { position: relative; height: 92px; margin: 14px 8px 4px; }
 .timeline .axis { position: absolute; left: 0; right: 0; top: 46px; border-top: 2px solid var(--line); }
@@ -122,13 +124,13 @@ li { margin-bottom: 4px; }
       <span class="muted small">First release: <span id="first-text"></span>. Strike: above <span data-strike></span> (strict).</span>
     </div>
   </div>
-  <div class="timeline" id="timeline" role="img"></div>
+  <div class="timeline" id="timeline" role="img" aria-label="Timeline of the first release, the revision and the cutoff"></div>
 </section>
 
 <section aria-labelledby="h-stream">
   <h2 id="h-stream">Event stream and selected observations</h2>
-  <div class="scroll">
-  <table>
+  <div class="scroll" role="region" aria-labelledby="h-stream" tabindex="0">
+  <table aria-labelledby="h-stream">
     <thead><tr><th scope="col">Record</th><th scope="col">Published</th><th scope="col">Source</th><th scope="col">Value</th>
       <th scope="col">A: first release</th><th scope="col">B: latest before expiry</th></tr></thead>
     <tbody id="stream"></tbody>
@@ -157,7 +159,7 @@ li { margin-bottom: 4px; }
   <details>
     <summary>Raw output</summary>
     <p class="small"><code id="diff-command"></code></p>
-    <pre id="diff-raw" tabindex="0"></pre>
+    <pre id="diff-raw" tabindex="0" aria-label="Raw rrlint diff output"></pre>
   </details>
 </section>
 
@@ -296,10 +298,11 @@ function renderTerms() {
       tr.addEventListener("click", on);
       body.append(tr);
     });
-    const table = el("table", {}, el("thead", {}, el("tr", {},
+    const table = el("table", { "aria-label": "Extracted fields of contract " + c.key }, el("thead", {}, el("tr", {},
       ...["Field", "Value", "Pattern", "Evidence"].map((h) => el("th", { scope: "col" }, h)))), body);
     return el("div", {}, el("h3", {}, c.key + ": " + c.name + " "),
-      el("p", { class: "small muted mono" }, "examples/revision-demo/" + c.file), pre, el("div", { class: "scroll" }, table));
+      el("p", { class: "small muted mono" }, "examples/revision-demo/" + c.file), pre,
+      el("div", { class: "scroll", role: "region", tabindex: "0", "aria-label": "Extracted fields of contract " + c.key + ", scrollable" }, table));
   }));
 }
 

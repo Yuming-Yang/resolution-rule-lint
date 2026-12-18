@@ -33,6 +33,10 @@ warn  RR007 "suit" decides the outcome and is not defined in the rule.  [at "sui
 
 `rrlint check` also takes a PDF or a downloaded filing (`KEX:56214`), reads standard input with `-`, prints JSON with `--json`, and exits with status 1 when it finds an error, so it can run in CI over a rule file.
 
+### Revision demo
+
+[examples/revision-demo/index.html](examples/revision-demo/index.html) is one self-contained page that works offline: open the file in a browser. It compares two synthetic contracts on the same question, one settling on the first published figure and one on the latest figure shown at expiration, and lets the reader move the revision and the cutoff to see where they split. The 12,474 states the controls can reach are precomputed by `uv run python examples/revision-demo/build.py`, which prints the count, and are stored in the page. It is a demo on invented data, not a venue settlement engine: `rrlint` does not settle contracts. [examples/README.md](examples/README.md) describes how the page is built, and [docs/reader-trial-protocol.md](docs/reader-trial-protocol.md) is a protocol for trying the page with readers; no trial has been run.
+
 ## Results
 
 Every number comes from one command; outputs are in `results/`.
@@ -138,7 +142,7 @@ uv run rrlint eval synthetic
 uv run rrlint report
 ```
 
-These rewrite the files in `results/`, `data/document-text.jsonl` and `docs/report.*`. If a document is not in `cache/`, these commands try to download that one document (redline PDFs are read from the cache only); when it is still missing, for example with no network, they stop with exit status 1 and a message naming `rrlint corpus fetch --recorded`. A cached PDF that is empty, truncated or not a PDF stops them the same way, with a message naming the file to delete before fetching again. `rrlint corpus index`, which re-reads the CFTC listing pages, exits with status 1 and writes no index file when a listing cannot be reached.
+These rewrite the files in `results/`, `data/document-text.jsonl` and `docs/report.*`. If a document is not in `cache/`, these commands try to download that one document (redline PDFs are read from the cache only); when it is still missing, for example with no network, they stop with exit status 1 and a message naming `rrlint corpus fetch --recorded`. A cached PDF that is empty, truncated or not a PDF stops them the same way, with a message naming the file to delete before fetching again. `rrlint corpus index`, which re-reads the CFTC listing pages, exits with status 1 and writes no index file when a listing cannot be reached. In each of these cases the command prints a one-line message and no Python traceback.
 
 A first full reproduction sends about 880 requests (426 filing pages and 454 documents). Requests are spaced two seconds apart, so it takes at least 30 minutes; one run took 36. Responses are cached in `cache/`, so a second run sends none. `--recorded` exits with status 1 if a downloaded document's SHA-256 differs from the one in `data/documents.jsonl`, or a recorded document is no longer listed; the committed row is kept. `rrlint corpus index` and `rrlint corpus sample` rebuild the listing index and the sample from scratch; new filings arrive daily, so a fresh index will differ from the committed one. The corpus is described in [docs/corpus.md](docs/corpus.md); scope, labels and decisions in [SPEC.md](SPEC.md), [eval/gold/GUIDELINES.md](eval/gold/GUIDELINES.md) and [DECISIONS.md](DECISIONS.md); dispute cases and their sources in [docs/dispute-cases.md](docs/dispute-cases.md) and `eval/disputes/cases.jsonl`.
 

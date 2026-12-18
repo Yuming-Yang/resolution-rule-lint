@@ -4,7 +4,7 @@
 
 ## What is tested
 
-The revision demo (`examples/revision-demo/`, proposed in PR #1 and not on `main` at the time of writing) shows two contracts on the same question. One settles on the first published figure, the other on the latest figure shown at expiration. The trial asks whether a reader who has not seen the project can:
+The revision demo (`examples/revision-demo/`) shows two contracts on the same question. One settles on the first published figure, the other on the latest figure shown at expiration. The trial asks whether a reader who has not seen the project can:
 
 1. predict from the two rule texts that the contracts can settle differently, and
 2. follow the page without losing track of which time (publication, revision, cutoff) or which source a record refers to.
@@ -48,10 +48,10 @@ Show the page in its default state and ask the reader to think aloud. Give the t
 
 | Step | Task given to the reader | Outcome the reader expected | Outcome the page showed | Confusion (see codes) | Notes, verbatim where possible |
 | --- | --- | --- | --- | --- | --- |
-| 2.1 | Find the two outcomes for the default scenario. Do they match your prediction? | | | | |
-| 2.2 | Point to the record each contract uses. | | | | |
+| 2.1 | Find the two outcomes for the default scenario under "Outcomes". Do they match your prediction? | | | | |
+| 2.2 | Point to the record each contract uses under "Event stream and selected observations". | | | | |
 | 2.3 | Move "Revision published" to after the cutoff. Say what you expect first. | | | | |
-| 2.4 | Move "Revised value" below the threshold. Say what you expect first. | | | | |
+| 2.4 | Move "Revised value" below the strike. Say what you expect first. | | | | |
 | 2.5 | Move "Cutoff (expiration)" so the revision falls exactly on it. Say what you expect first. | | | | |
 | 2.6 | Change "Source named on the records". Say what you expect first. | | | | |
 | 2.7 | Change "Time zone on the revision". Say what you expect first. | | | | |
