@@ -422,8 +422,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=OUTPUT, help="where to write the page")
     parser.add_argument("--open", action="store_true", help="open the page in a browser")
     args = parser.parse_args(argv)
-    args.out.write_text(render_html(payload()))
-    print(f"wrote {args.out}")
+    data = payload()
+    args.out.write_text(render_html(data))
+    print(f"wrote {args.out} ({len(data['index'])} precomputed states)")
     if args.open:
         webbrowser.open(args.out.resolve().as_uri())
     return 0
